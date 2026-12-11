@@ -1,0 +1,21 @@
+{
+  "pages": [
+    {
+      "path": "pages/home/home",
+      "style": {
+        "navigationStyle": "custom",
+        "disableScroll": true,
+        "app-plus": {
+          "softinputMode": "adjustResize",
+          "bounce": "none"
+        }
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "两人日记",
+    "navigationBarBackgroundColor": "#FBF6EE",
+    "backgroundColor": "#FBF6EE"
+  }
+}

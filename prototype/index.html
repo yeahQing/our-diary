@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>两人日记 · 设计稿</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/el-041.css">
+<link rel="stylesheet" href="css/el-078.css">
+<link rel="stylesheet" href="css/el-333.css">
+<link rel="stylesheet" href="css/el-350.css">
+<link rel="stylesheet" href="css/el-235.css">
+<link rel="stylesheet" href="css/el-271.css">
+<link rel="stylesheet" href="css/el-061.css">
+<link rel="stylesheet" href="css/el-435.css">
+<link rel="stylesheet" href="css/el-440.css">
+<link rel="stylesheet" href="css/el-431.css">
+<link rel="stylesheet" href="css/el-219.css">
+<link rel="stylesheet" href="css/el-478.css">
+<link rel="stylesheet" href="css/el-355.css">
+<link rel="stylesheet" href="css/el-042.css">
+<link rel="stylesheet" href="css/el-380.css">
+<link rel="stylesheet" href="css/app.css">
+<script>
+// 设计稿自带的报错提示：任何脚本出错都会显示在左侧导航底部，方便截图反馈
+addEventListener('error', function (e) {
+  var d = document.getElementById('dock'), n = document.createElement('pre');
+  n.className = 'dock-errors';
+  n.textContent = '脚本出错：' + e.message + '\n' + (e.filename || '').split('/').pop() + ' 第 ' + e.lineno + ' 行';
+  if (d) d.appendChild(n);
+});
+</script>
+</head>
+<body>
+  <aside class="dock" id="dock" aria-label="设计稿导航"></aside>
+  <main class="stage">
+    <div class="phone ux" id="phone">
+      <div class="pages" id="pages">
+        <section class="page" id="page-today" data-page="today"></section>
+        <section class="page" id="page-memories" data-page="memories"></section>
+        <section class="page" id="page-us" data-page="us"></section>
+      </div>
+      <div class="tabbar" id="tabbar"></div>
+      <div class="toasts" id="toasts"></div>
+      <div class="lightbox" id="lightbox"></div>
+      <div class="layer" id="sheets"></div>
+      <div class="layer" id="detail"></div>
+      <div class="layer" id="onboarding"></div>
+    </div>
+  </main>
+  <script src="js/data.js"></script>
+  <script src="js/el-041.js"></script>
+  <script src="js/el-078.js"></script>
+  <script src="js/el-333.js"></script>
+  <script src="js/el-350.js"></script>
+  <script src="js/el-235.js"></script>
+  <script src="js/el-271.js"></script>
+  <script src="js/el-061.js"></script>
+  <script src="js/el-435.js"></script>
+  <script src="js/el-440.js"></script>
+  <script src="js/el-431.js"></script>
+  <script src="js/el-219.js"></script>
+  <script src="js/el-478.js"></script>
+  <script src="js/el-355.js"></script>
+  <script src="js/el-042.js"></script>
+  <script src="js/el-380.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

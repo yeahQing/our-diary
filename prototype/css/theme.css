@@ -1,0 +1,92 @@
+/* 温暖治愈品牌主题
+   只覆盖 Lucian 令牌的颜色值，选择器与 tokens.css 保持一致，因此仍然支持跟随系统和 [data-theme]。 */
+:root{
+  --ux-page:#FBF6EE;
+  --ux-surface:#FFFDF9;
+  --ux-surface-2:#F5EEE3;
+  --ux-surface-3:#EBE1D2;
+  --ux-ink:#3A2D26;
+  --ux-ink-2:#6E5F55;
+  --ux-ink-3:#A2938A;
+  --ux-line:rgba(58,45,38,.10);
+  --ux-line-2:rgba(58,45,38,.18);
+  --ux-accent:#B8523F;
+  --ux-accent-2:#4F8F79;
+  --ux-accent-soft:rgba(184,82,63,.13);
+  --ux-accent-ink:#FFFFFF;
+  --ux-mint:#2F8F6E;
+  --ux-warn:#C97A1C;
+  --ux-danger:#D14545;
+  --ux-glass:rgba(255,253,249,.7);
+  --ux-glass-line:rgba(255,253,249,.9);
+  --ux-shadow:rgba(96,62,40,.14);
+  --ux-shadow-strong:rgba(96,62,40,.30);
+  --ux-grad:linear-gradient(120deg,#E59A6B,#C9624A 55%,#9E4A5E);
+
+  /* 项目自有：两个人的专属色 */
+  --me:#B8523F;
+  --them:#4F8F79;
+  --me-soft:rgba(184,82,63,.13);
+  --them-soft:rgba(79,143,121,.14);
+  --grain:rgba(58,45,38,.05);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ux-page:#151110;
+    --ux-surface:#1F1A18;
+    --ux-surface-2:#282220;
+    --ux-surface-3:#342C28;
+    --ux-ink:#F3EAE0;
+    --ux-ink-2:rgba(243,234,224,.68);
+    --ux-ink-3:rgba(243,234,224,.44);
+    --ux-line:rgba(255,240,225,.09);
+    --ux-line-2:rgba(255,240,225,.17);
+    --ux-accent:#F2A58A;
+    --ux-accent-2:#8FD0B8;
+    --ux-accent-soft:rgba(242,165,138,.16);
+    --ux-accent-ink:#1A1210;
+    --ux-mint:#7ED9B0;
+    --ux-warn:#F5B56A;
+    --ux-danger:#FF8A8A;
+    --ux-glass:rgba(31,26,24,.7);
+    --ux-glass-line:rgba(31,26,24,.9);
+    --ux-shadow:rgba(0,0,0,.45);
+    --ux-shadow-strong:rgba(0,0,0,.70);
+    --ux-grad:linear-gradient(120deg,#F6BE98,#F2A58A 55%,#D98AA0);
+
+    --me:#F2A58A;
+    --them:#8FD0B8;
+    --me-soft:rgba(242,165,138,.16);
+    --them-soft:rgba(143,208,184,.16);
+    --grain:rgba(255,240,225,.04);
+  }
+}
+:root[data-theme="dark"]{
+  --ux-page:#151110;
+  --ux-surface:#1F1A18;
+  --ux-surface-2:#282220;
+  --ux-surface-3:#342C28;
+  --ux-ink:#F3EAE0;
+  --ux-ink-2:rgba(243,234,224,.68);
+  --ux-ink-3:rgba(243,234,224,.44);
+  --ux-line:rgba(255,240,225,.09);
+  --ux-line-2:rgba(255,240,225,.17);
+  --ux-accent:#F2A58A;
+  --ux-accent-2:#8FD0B8;
+  --ux-accent-soft:rgba(242,165,138,.16);
+  --ux-accent-ink:#1A1210;
+  --ux-mint:#7ED9B0;
+  --ux-warn:#F5B56A;
+  --ux-danger:#FF8A8A;
+  --ux-glass:rgba(31,26,24,.7);
+  --ux-glass-line:rgba(31,26,24,.9);
+  --ux-shadow:rgba(0,0,0,.45);
+  --ux-shadow-strong:rgba(0,0,0,.70);
+  --ux-grad:linear-gradient(120deg,#F6BE98,#F2A58A 55%,#D98AA0);
+
+  --me:#F2A58A;
+  --them:#8FD0B8;
+  --me-soft:rgba(242,165,138,.16);
+  --them-soft:rgba(143,208,184,.16);
+  --grain:rgba(255,240,225,.04);
+}

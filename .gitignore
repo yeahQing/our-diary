@@ -1,0 +1,18 @@
+# 依赖与编译产物
+node_modules/
+app/node_modules/
+app/dist/
+unpackage/
+app/unpackage/
+
+# 编辑器 / 系统文件
+.hbuilderx/
+.idea/
+.vscode/
+.DS_Store
+*.local
+*.log
+
+# 本机临时文件
+*.log.*
+.zcode/

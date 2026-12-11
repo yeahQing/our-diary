@@ -1,0 +1,24 @@
+/* Lucian UX/UI Prompt #350 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#350 */
+.u350{position:relative;width:340px;height:300px;display:flex;flex-direction:column;align-items:center;padding:22px 20px 24px;box-sizing:border-box;border-radius:28px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line),0 30px 60px -36px var(--ux-shadow-strong);overflow:hidden;--c:var(--ux-ink)}
+.u350.is-open{--c:var(--ux-mint)}
+.u350-lk{position:relative;width:96px;height:112px;border:0;padding:0;background:none;border-radius:20px;cursor:pointer}
+.u350-lk:focus-visible{outline:2px solid var(--ux-accent);outline-offset:6px}
+.u350-lk svg{position:relative;width:100%;height:100%;overflow:visible}
+.u350-sh{fill:none;stroke:var(--c);stroke-width:9;stroke-linecap:round;transition:stroke .35s}
+.u350-bd{transform-box:view-box;transform-origin:48px 108px}
+.u350-bd>rect{fill:var(--c);transition:fill .35s}
+.u350-kh{transform-box:view-box;transform-origin:48px 80px}
+.u350-kh *{fill:var(--ux-surface)}
+
+.u350-ring{position:absolute;left:50%;top:72%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--ux-mint) 35%,transparent),transparent 70%);opacity:0;pointer-events:none}
+.u350.is-pulse .u350-ring{animation:u350-ring .8s ease-out}
+@keyframes u350-ring{0%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:scale(1.7)}}
+.u350-f{margin:14px 0 0;font-size:15px;font-weight:800}
+.u350-st{display:flex;align-items:center;gap:6px;margin:6px 0 0;font-size:13px;font-weight:650;color:var(--ux-ink-3)}
+.u350-st i{font-style:normal;padding:3px 8px;border-radius:999px;background:var(--ux-surface-2);font-size:11.5px;font-weight:800;color:var(--ux-ink-2);transition:background-color .3s,color .3s}
+.u350.is-open .u350-st i{background:color-mix(in srgb,var(--ux-mint) 18%,transparent);color:var(--ux-mint)}
+.u350-ppl{display:flex;margin-top:auto;height:32px}
+.u350-av{width:32px;height:32px;margin-left:-8px;border-radius:50%;border:2.5px solid var(--ux-surface);box-sizing:border-box;background:linear-gradient(135deg,var(--a),var(--b));opacity:0;transform:translateX(-10px) scale(.5);transition:opacity .3s,transform .5s var(--ux-spring)}
+.u350-av:first-child{margin-left:0;opacity:1;transform:none}
+.u350.is-open .u350-av{opacity:1;transform:none;transition-delay:calc(var(--i) * 70ms + .35s)}
+@media (prefers-reduced-motion: reduce){.u350-av,.u350-sh,.u350-bd>rect{transition:none}.u350.is-pulse .u350-ring{animation:none}}
