@@ -6,7 +6,7 @@
     <view class="sheet-box" role="dialog" aria-modal="true" :aria-label="title">
       <view class="sheet-hd">
         <text class="sheet-t">{{ title }}</text>
-        <view class="sheet-x" aria-label="关闭" @tap="close" v-html="ICON.x"></view>
+        <AppIcon class="sheet-x" name="icon-x" color="ink" aria-label="关闭" @tap="close" />
       </view>
       <slot></slot>
     </view>
@@ -14,10 +14,12 @@
 </template>
 
 <script>
+import AppIcon from './AppIcon.vue'
 import { ICON } from '../js/icons.js'
 
 export default {
   name: 'Sheet',
+  components: { AppIcon },
   props: {
     title: { type: String, default: '' },
     visible: Boolean

@@ -111,7 +111,7 @@ export function recCancel() {
 /* 临时文件存成正式文件，下次打开还在 */
 export function saveAudio(temp) {
   return new Promise(function (resolve) {
-    // #ifdef APP-PLUS
+    // #ifdef APP-PLUS || MP-WEIXIN
     uni.saveFile({
       tempFilePath: temp,
       success: function (r) { resolve(r.savedFilePath || temp) },
@@ -124,10 +124,10 @@ export function saveAudio(temp) {
   })
 }
 
-/* 选出来的照片存到应用自己的目录里，避免临时文件被系统清掉 */
+/* 选出来的照片存成可长期持有的文件，避免临时文件被系统清掉 */
 export function savePhoto(temp) {
   return new Promise(function (resolve) {
-    // #ifdef APP-PLUS
+    // #ifdef APP-PLUS || MP-WEIXIN
     uni.saveFile({
       tempFilePath: temp,
       success: function (r) { resolve(r.savedFilePath || temp) },

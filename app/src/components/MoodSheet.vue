@@ -7,17 +7,25 @@
 <template>
   <view id="u380" class="ux u380" :class="{ 'is-sent': sent }" :cfg="cfg" :change:cfg="mood.onCfg">
     <text class="u380-q">{{ title }}</text>
+    <!-- #ifndef MP-WEIXIN -->
     <view class="u380-facewrap"></view>
     <view class="u380-lb" aria-hidden="true"></view>
+    <!-- #endif -->
+    <!-- #ifdef MP-WEIXIN -->
+    <view class="u380-facewrap"><text class="u380-emoji">{{ emoji }}</text></view>
+    <slider class="u380-slider" :value="value" :min="0" :max="100" :step="1" :block-size="24" activeColor="#69DB7C" backgroundColor="rgba(0,0,0,0.18)" @changing="onSlide" @change="onSlide" />
+    <!-- #endif -->
     <text class="u380-ty" role="status">{{ thanks }}</text>
+    <!-- #ifndef MP-WEIXIN -->
     <view class="u380-sl"></view>
+    <!-- #endif -->
     <view class="u380-send" @tap="send">{{ sendText }}</view>
   </view>
 </template>
 
 <script>
 import { S, setMood, peek } from '../js/store.js'
-import { MOODS } from '../js/demo.js'
+import { MOODS, MOOD_EMOJI } from '../js/demo.js'
 import { UI } from '../js/ui.js'
 
 export default {
@@ -44,6 +52,10 @@ export default {
   computed: {
     cfg() {
       return { n: this.n, v: this.value, labels: this.labels, sendN: this.sendN }
+    },
+    /* 小程序端：滑块对应的大表情文字 */
+    emoji() {
+      return MOOD_EMOJI[(this.step | 0) + 1] || '😐'
     }
   },
   mounted() {
@@ -51,6 +63,12 @@ export default {
     this.n++
   },
   methods: {
+    /* 小程序端：滑块拖动时记下档位 */
+    onSlide(e) {
+      const v = e && e.detail ? e.detail.value : this.value
+      this.value = v
+      this.step = Math.max(0, Math.min(4, Math.round(v / 25)))
+    },
     onStep(step) {
       this.step = step
     },

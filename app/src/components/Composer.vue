@@ -17,7 +17,7 @@
       <view class="cmp-save">
         <view class="ux u355 app-save" :data-s="S.save.s" role="status">
           <view class="u355-st">
-            <view class="sv" v-html="CLOUD"></view>
+            <AppIcon class="sv" name="cloud" color="mint" />
             <text class="u355-tx">{{ saveText }}</text>
           </view>
         </view>
@@ -32,7 +32,7 @@
             <text class="u078-rb-t">{{ edit ? '正在编辑 · ' + edit.hm : '' }}</text>
             <text class="u078-rb-x">{{ edit ? (edit.text || '') : '' }}</text>
           </view>
-          <view class="u078-rx" aria-label="取消编辑" v-html="X12" @tap="cancelEdit"></view>
+          <AppIcon class="u078-rx" name="x12" color="ink" aria-label="取消编辑" @tap="cancelEdit" />
         </view>
       </view>
     </view>
@@ -41,8 +41,13 @@
     <view class="cmp-tray" v-if="picks.length">
       <view class="cmp-pick" v-for="(p, k) in picks" :key="k">
         <image v-if="p.src" class="app-img" :src="p.src" mode="aspectFill"></image>
-        <view v-else class="lb-art" v-html="p.html"></view>
-        <view class="cmp-pick-x" aria-label="移除这张照片" v-html="X12" @tap="rmPick(k)"></view>
+        <!-- #ifndef MP-WEIXIN -->
+          <view v-else class="lb-art" v-html="p.html"></view>
+          <!-- #endif -->
+          <!-- #ifdef MP-WEIXIN -->
+          <view v-else class="lb-art-mp" :style="{ background: 'linear-gradient(180deg,' + p.g[0] + ' 0%,' + p.g[1] + ' 55%,' + p.g[2] + ' 100%)' }"></view>
+          <!-- #endif -->
+        <AppIcon class="cmp-pick-x" name="x12" color="white" aria-label="移除这张照片" @tap="rmPick(k)" />
       </view>
     </view>
 
@@ -56,10 +61,10 @@
         </view>
       </view>
       <view class="u333-cx" aria-hidden="true"><text>‹ 左滑取消</text></view>
-      <view class="u333-trash" aria-hidden="true" v-html="TRASH"></view>
+      <AppIcon class="u333-trash" name="trash" color="accent" />
       <view class="u333-bl" aria-hidden="true"></view>
 
-      <view class="cmp-add" aria-label="添加照片" v-html="PLUS" @tap="addPhoto" @longpress="devPhoto"></view>
+      <AppIcon class="cmp-add" name="plus" color="ink" aria-label="添加照片" @tap="addPhoto" @longpress="devPhoto" />
       <input
         class="u078-in"
         v-model="text"
@@ -76,18 +81,21 @@
         class="u078-send u333-mic"
         :class="{ go: go, 'is-bump': bumping }"
         :aria-label="go ? '发送' : '按住说话'"
-        v-html="MIC + SEND"
         @touchstart="micDown"
         @touchmove="micMove"
         @touchend="micUp"
         @touchcancel="micCancel"
         @tap="micTap"
-      ></view>
+      >
+        <AppIcon v-if="!go" class="mic" name="mic" color="ink" size="20px" />
+        <AppIcon v-if="go" class="send" name="send" color="ink" size="20px" />
+      </view>
     </view>
   </view>
 </template>
 
 <script>
+import AppIcon from './AppIcon.vue'
 import { S, peek, weatherOf, toast } from '../js/store.js'
 import { sync } from '../js/sync.js'
 import { MOODS, MOOD_EMOJI } from '../js/demo.js'
@@ -109,6 +117,7 @@ function wxIcon(w) {
 
 export default {
   name: 'Composer',
+  components: { AppIcon, AppIcon },
   props: {
     edit: { type: Object, default: null },
     dayKey: { type: String, required: true }

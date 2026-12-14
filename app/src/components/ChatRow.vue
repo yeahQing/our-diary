@@ -10,7 +10,7 @@
       <!-- 发送者的小头像（设计稿里没有，加了方便一眼认人） -->
       <view class="app-av" aria-hidden="true" :style="{ background: 'linear-gradient(135deg,' + avColor + ',' + avColor + '22)' }"><text>{{ avName }}</text></view>
 
-      <view v-if="mine" class="u078-rep" :class="{ full: full }" aria-hidden="true" v-html="ARROW"></view>
+      <AppIcon v-if="mine" class="u078-rep" :class="{ full: full }" aria-hidden="true" name="arrow" color="ink" />
 
     <!-- 文字 -->
     <view
@@ -54,11 +54,12 @@
     <text class="app-time">{{ e.hm }}</text>
 
     <!-- 电脑上鼠标悬停时出现的编辑按钮；手机上没有悬停，靠左滑 -->
-    <view v-if="mine && !isTouch" class="u078-rb" aria-label="编辑这条分享" v-html="ARROW" @tap="$emit('edit', e)"></view>
+    <AppIcon v-if="mine && !isTouch" class="u078-rb" aria-label="编辑这条分享" name="arrow" color="ink" @tap="$emit('edit', e)" />
   </view>
 </template>
 
 <script>
+import AppIcon from './AppIcon.vue'
 import PhotoThumbs from './PhotoThumbs.vue'
 import { ARROW } from '../js/icons.js'
 import { PLAY, togglePlay } from '../js/audio.js'
@@ -76,7 +77,7 @@ function seedBars(id, n) {
 
 export default {
   name: 'ChatRow',
-  components: { PhotoThumbs },
+  components: { AppIcon, PhotoThumbs },
   props: {
     e: { type: Object, required: true },
     mine: Boolean,

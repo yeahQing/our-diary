@@ -26,7 +26,7 @@
 
         <view class="app-tools">
           <view class="app-search" :class="{ 'is-focus': sf }">
-            <view class="app-ic" v-html="ICON.search"></view>
+            <AppIcon class="app-ic" name="icon-search" color="ink" />
             <input
               class="app-search-in"
               v-model="q"
@@ -38,7 +38,7 @@
               @blur="sf = false"
             />
           </view>
-          <view class="app-cal" aria-label="按月回溯" @tap="$emit('calendar')"><view class="app-ic" v-html="ICON.cal"></view></view>
+          <view class="app-cal" aria-label="按月回溯" @tap="$emit('calendar')"><AppIcon class="app-ic" name="icon-cal" color="ink" /></view>
         </view>
         <text class="app-count" role="status">{{ countText }}</text>
       </view>
@@ -100,6 +100,7 @@
 </template>
 
 <script>
+import AppIcon from './AppIcon.vue'
 import PhotoThumbs from './PhotoThumbs.vue'
 import { ICON } from '../js/icons.js'
 import { S, dayList, entriesOf, photosOf, peek, stats, toast } from '../js/store.js'
@@ -117,7 +118,7 @@ const CHIPS = [
 
 export default {
   name: 'MemoriesView',
-  components: { PhotoThumbs },
+  components: { AppIcon, PhotoThumbs },
   props: { on: Boolean },
   emits: ['calendar'],
   data() {

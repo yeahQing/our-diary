@@ -50,7 +50,7 @@
     "quickapp" : {},
     /* 微信小程序特有相关 */
     "mp-weixin" : {
-        "appid" : "",
+        "appid" : "wx22c235cde680ccd7",
         "setting" : {
             "urlCheck" : false
         },

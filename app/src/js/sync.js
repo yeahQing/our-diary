@@ -103,7 +103,16 @@ function onStoreChange(kind, p) {
 
 /* ---- 媒体 ---- */
 function fileToB64(src) {
-  return new Promise(function (resolve, reject) {
+  return new Promise((resolve, reject) => {
+    // #ifdef MP-WEIXIN
+    uni.getFileSystemManager().readFile({
+      filePath: src,
+      encoding: 'base64',
+      success: function (r) { resolve(r.data) },
+      fail: function () { resolve('') }
+    })
+    return
+    // #endif
     // #ifdef H5
     if (/^data:/.test(src)) { resolve(String(src).split(',')[1] || ''); return }
     fetch(src).then(function (r) { return r.blob() }).then(function (b) {

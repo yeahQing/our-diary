@@ -12,17 +12,19 @@
       <text class="u440-b" aria-hidden="true">{{ doneText }}</text>
     </view>
     <view class="u440-go" @tap="go">
-      <view class="sv" v-html="PLUS"></view>
+      <AppIcon class="sv" name="plus" color="white" />
       <text>{{ done ? open : create }}</text>
     </view>
   </view>
 </template>
 
 <script>
+import AppIcon from './AppIcon.vue'
 import { EMPTY_IL, BURST, PLUS } from '../js/icons.js'
 
 export default {
   name: 'EmptyState',
+  components: { AppIcon },
   props: {
     empty: { type: String, default: '今天还没有记录' },
     doneText: { type: String, default: '好，从一句话开始' },

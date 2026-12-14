@@ -15,7 +15,7 @@
       @tap="toggle"
     >
       <view class="u350-ring" aria-hidden="true"></view>
-      <view class="sv" v-html="LOCK"></view>
+      <AppIcon class="sv" name="icon-lock" :color="sealed ? 'mint' : 'ink'" />
     </view>
     <text class="u350-f">{{ title }}</text>
     <view class="u350-st">
@@ -30,6 +30,7 @@
 </template>
 
 <script>
+import AppIcon from './AppIcon.vue'
 import { LOCK } from '../js/icons.js'
 import { S, setSealed, peek, toast } from '../js/store.js'
 import { UI } from '../js/ui.js'
@@ -37,6 +38,7 @@ import { dateOf } from '../js/util.js'
 
 export default {
   name: 'SealSheet',
+  components: { AppIcon },
   props: {
     dayKey: { type: String, required: true }
   },

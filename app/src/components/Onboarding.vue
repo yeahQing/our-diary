@@ -17,7 +17,7 @@
             @tap="backTo(i)"
           >
             <text class="u042-num">{{ i + 1 }}</text>
-            <view class="sv" v-html="CHECK16"></view>
+            <AppIcon class="sv" name="check16" color="white" />
           </view>
           <text class="u042-lab">{{ s.label }}</text>
         </view>
@@ -104,7 +104,7 @@
             <!-- 第 4 步：开始 -->
             <block v-else>
               <view class="u042-done">
-                <view class="u042-big" :class="{ 'is-on': on }"><view class="sv" v-html="CHECK34"></view></view>
+                <view class="u042-big" :class="{ 'is-on': on }"><AppIcon class="sv" name="check34" color="white" /></view>
                 <text class="u042-h4">都准备好了</text>
                 <text class="u042-p u042-done-p">从今天开始，每天留下一句</text>
               </view>
@@ -122,6 +122,7 @@
 </template>
 
 <script>
+import AppIcon from './AppIcon.vue'
 import { CHECK16, CHECK34 } from '../js/icons.js'
 import { RELATIONS } from '../js/theme.js'
 import { COLORS, MY_COLORS, THEIR_COLORS } from '../js/theme.js'
@@ -129,6 +130,7 @@ import { toast } from '../js/store.js'
 
 export default {
   name: 'Onboarding',
+  components: { AppIcon },
   emits: ['done'],
   data() {
     return {

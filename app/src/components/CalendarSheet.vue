@@ -6,8 +6,8 @@
     <view class="u431-c">
       <view class="u431-hd">
         <text class="u431-b" aria-live="polite">{{ head }}</text>
-        <view class="u431-nav" :class="{ 'is-off': !canPrev }" aria-label="上个月" v-html="CHEV_L" @tap="shift(-1)"></view>
-        <view class="u431-nav" :class="{ 'is-off': !canNext }" aria-label="下个月" v-html="CHEV_R" @tap="shift(1)"></view>
+        <view class="u431-nav" :class="{ 'is-off': !canPrev }" aria-label="上个月" @tap="shift(-1)"><AppIcon name="chev_l" color="ink" size="16px" /></view>
+        <view class="u431-nav" :class="{ 'is-off': !canNext }" aria-label="下个月" @tap="shift(1)"><AppIcon name="chev_r" color="ink" size="16px" /></view>
       </view>
       <view class="u431-wk" aria-hidden="true">
         <view class="u431-wd" v-for="w in WD" :key="w">{{ w }}</view>
@@ -35,6 +35,7 @@
 </template>
 
 <script>
+import AppIcon from './AppIcon.vue'
 import { CHEV_L, CHEV_R } from '../js/icons.js'
 import { dayList } from '../js/store.js'
 import { UI, jumpTo } from '../js/ui.js'
@@ -47,6 +48,7 @@ const ROW = 32      // 日历里一行的高度，和元素样式里的 grid-tem
 
 export default {
   name: 'CalendarSheet',
+  components: { AppIcon },
   data() {
     const now = new Date()
     const list = dayList()

@@ -26,11 +26,16 @@
       >
         <view class="u061-img" :class="imgCls" :style="imgStyle">
           <image v-if="p.src" class="app-img" :src="p.src" mode="aspectFill"></image>
+          <!-- #ifndef MP-WEIXIN -->
           <view v-else class="lb-art" v-html="artHtml"></view>
+          <!-- #endif -->
+          <!-- #ifdef MP-WEIXIN -->
+          <view v-else class="lb-art-mp" :style="{ background: 'linear-gradient(180deg,' + (p.g ? p.g[0] : '#333') + ' 0%,' + (p.g ? p.g[1] : '#555') + ' 55%,' + (p.g ? p.g[2] : '#222') + ' 100%)' }"></view>
+          <!-- #endif -->
         </view>
         <view class="u061-ui">
           <text class="u061-zoom">2× 放大</text>
-          <view class="u061-x" aria-label="关闭" v-html="X24" @tap.stop="close" @touchstart.stop></view>
+          <AppIcon class="u061-x" name="x24" color="white" aria-label="关闭" @tap.stop="close" @touchstart.stop />
           <view class="u061-cap" aria-live="polite">
             <view>
               <text class="u061-s">{{ p.s || '' }}</text>
@@ -45,6 +50,7 @@
 </template>
 
 <script>
+import AppIcon from './AppIcon.vue'
 import { LB, closeLB } from '../js/lightbox.js'
 import { art, X24 } from '../js/icons.js'
 import { bindMouse } from '../js/touch.js'
@@ -55,6 +61,7 @@ function clamp(v, lo, hi) { return Math.min(0, Math.max(lo, v)) }
 
 export default {
   name: 'Lightbox',
+  components: { AppIcon, AppIcon },
   data() {
     return {
       X24, LB, on: false, ready: false, photos: [], cur: 0, z: 1,

@@ -13,17 +13,24 @@
       @tap.stop="$emit('pick', i, idOf(i))"
     >
       <image v-if="p.src" class="app-img" :src="p.src" mode="aspectFill"></image>
+      <!-- #ifndef MP-WEIXIN -->
       <view v-else class="lb-art" v-html="arts[i]"></view>
+      <!-- #endif -->
+      <!-- #ifdef MP-WEIXIN -->
+      <view v-else class="lb-art-mp" :style="{ background: 'linear-gradient(180deg,' + p.g[0] + ' 0%,' + p.g[1] + ' 55%,' + p.g[2] + ' 100%)' }"></view>
+      <!-- #endif -->
     </view>
   </view>
 </template>
 
 <script>
+import AppIcon from './AppIcon.vue'
 import { art } from '../js/icons.js'
 import { LB } from '../js/lightbox.js'
 
 export default {
   name: 'PhotoThumbs',
+  components: { AppIcon },
   props: {
     photos: { type: Array, default: () => [] },
     /* ctx 用来区分同一个页面上不同位置的同一条分享，保证 id 不重复 */

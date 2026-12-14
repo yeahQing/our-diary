@@ -6,7 +6,7 @@
 <template>
   <view class="detail" :class="{ 'is-in': open }">
     <view class="dt-top">
-      <view class="dt-back" aria-label="返回" @tap="$emit('close')"><view class="app-ic" v-html="ICON.back"></view></view>
+      <view class="dt-back" aria-label="返回" @tap="$emit('close')"><AppIcon class="app-ic" name="icon-back" color="ink" /></view>
       <view class="dt-title">
         <text class="dt-t">{{ title }}</text>
         <text class="dt-s">{{ entries.length }} 条分享 · {{ sealText }}</text>
@@ -26,7 +26,7 @@
               </view>
             </view>
             <view v-if="!done" class="u235-go" :class="{ 'is-busy': busy }" @tap="generate">
-              <view class="sv" v-html="SPARK"></view>
+              <AppIcon name="spark" color="white" />
               <text>生成关键记录</text>
             </view>
             <view v-else class="u235-tg" @tap="toggle"><text>{{ isSum ? '查看原文' : '查看关键记录' }}</text></view>
@@ -48,7 +48,7 @@
             </view>
             <view class="u235-sm" aria-live="polite">
               <view class="u235-s2">
-                <view class="sv" v-html="SPARK"></view>
+                <AppIcon name="spark" color="purple" />
                 <text>{{ points.length }} 条关键</text>
               </view>
               <view class="u235-ol">
@@ -108,6 +108,7 @@
 </template>
 
 <script>
+import AppIcon from './AppIcon.vue'
 import PhotoThumbs from './PhotoThumbs.vue'
 import { ICON, SPARK } from '../js/icons.js'
 import { S, entriesOf, keysOf, genKeys, setKeys, nameOf, peek, weatherOf, toast } from '../js/store.js'
@@ -116,7 +117,7 @@ import { keyOf, dateOf, dur } from '../js/util.js'
 
 export default {
   name: 'DayDetail',
-  components: { PhotoThumbs },
+  components: { AppIcon, PhotoThumbs },
   props: {
     dayKey: { type: String, default: '' },
     open: Boolean

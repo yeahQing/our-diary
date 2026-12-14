@@ -571,3 +571,26 @@
 /* 今日页签的新消息小红点 */
 .u041-tab{position:relative}
 .app-badge{position:absolute;left:calc(50% + 7px);top:2px;width:9px;height:9px;border-radius:50%;background:var(--ux-danger);box-shadow:0 0 0 2px var(--ux-surface)}
+
+/* ---------- 微信小程序端的图标尺寸和补丁 ---------- */
+/* #ifndef MP-WEIXIN */
+.app-ico{display:contents}
+/* #endif */
+/* #ifdef MP-WEIXIN */
+.app-ico{display:block}
+.u041-ic .mp-ico,.u042-dot .mp-ico{width:100%;height:100%}
+.u042-dot{position:relative}
+.u042-dot .mp-ico{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px}
+.u042-big .mp-ico{width:34px;height:34px}
+.u061-x .mp-ico{width:18px;height:18px}
+.u078-rep .mp-ico,.u078-rb .mp-ico{width:14px;height:14px}
+.u078-rx .mp-ico,.u435-x .mp-ico{width:12px;height:12px}
+.u078-send .mp-ico,.u333-mic .mp-ico{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px}
+.u333-trash .mp-ico,.u350-lk .mp-ico,.u041-ic .mp-ico{width:100%;height:100%}
+.u235-go .mp-ico,.u235-s2 .mp-ico,.u440-go .mp-ico{width:12px;height:12px}
+.u435-ic .mp-ico{width:13px;height:13px}
+.u431-nav .mp-ico{width:16px;height:16px}
+.lb-art-mp{position:absolute;left:0;top:0;right:0;bottom:0}
+.u380-emoji{font-size:64px;line-height:110px;text-align:center}
+.u380-slider{margin:16px 14px 6px}
+/* #endif */

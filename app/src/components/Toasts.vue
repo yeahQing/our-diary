@@ -18,15 +18,15 @@
           @touchcancel="tUp(t, $event)"
         >
           <view class="u435-ic" aria-hidden="true">
-            <view class="ok" v-html="T_OK"></view>
-            <view class="bk" v-html="T_BK"></view>
+            <AppIcon class="ok" name="t_ok" color="mint" />
+            <AppIcon class="bk" name="t_bk" color="ink" />
           </view>
           <view class="u435-tx">
             <text class="u435-b" :aria-hidden="t.undoing ? 'true' : 'false'">{{ t.text }}</text>
             <text class="u435-b" aria-hidden="true">{{ t.undone }}</text>
           </view>
           <view v-if="t.hasUndo && !t.undoing" class="u435-un" @tap.stop="undo(t)">{{ t.undo }}</view>
-          <view class="u435-x" aria-label="关闭" @tap.stop="dismiss(t, 0)" v-html="X24"></view>
+          <AppIcon class="u435-x" name="x24" color="ink" @tap.stop="dismiss(t, 0)" />
           <view class="u435-pb" aria-hidden="true">
             <view class="u435-pbi" :key="t.bar" :style="{ animationDuration: t.dur + 'ms' }"></view>
           </view>
@@ -37,6 +37,7 @@
 </template>
 
 <script>
+import AppIcon from './AppIcon.vue'
 import { S, liveToasts, dismiss, undoToast } from '../js/store.js'
 import { T_OK, T_BK, X24 } from '../js/icons.js'
 
@@ -44,6 +45,7 @@ const H = 56, GAP = 8, MAX = 3
 
 export default {
   name: 'Toasts',
+  components: { AppIcon },
   data() {
     return { S, T_OK, T_BK, X24, open: false }
   },

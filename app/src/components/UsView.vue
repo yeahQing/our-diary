@@ -61,7 +61,7 @@
 
       <text class="us-sec">外观</text>
       <view class="us-row">
-        <view class="app-ic" v-html="ICON.moon"></view>
+        <AppIcon class="app-ic" name="icon-moon" color="ink" />
         <text>深色模式</text>
         <view class="us-slot">
           <text class="us-auto" :class="{ 'is-on': theme.mode === 'auto' }" @tap="setAuto">跟随系统</text>
@@ -72,29 +72,29 @@
 
       <text class="us-sec">和 TA 同步</text>
       <view class="us-row" @tap="accountTap">
-        <view class="app-ic" v-html="ICON.users"></view>
+        <AppIcon class="app-ic" name="icon-users" color="ink" />
         <text>我的账号</text>
         <text class="us-sm">{{ auth.on ? auth.name : '登录 / 注册' }}</text>
       </view>
       <view class="us-row" @tap="pairTap">
-        <view class="app-ic" v-html="ICON.qr"></view>
+        <AppIcon class="app-ic" name="icon-qr" color="ink" />
         <text>{{ syncTitle }}</text>
         <text class="us-sm">{{ syncSub }}</text>
       </view>
 
       <text class="us-sec">记录</text>
       <view class="us-row" @tap="doExport">
-        <view class="app-ic" v-html="ICON.link"></view>
+        <AppIcon class="app-ic" name="icon-link" color="ink" />
         <text>导出备份</text>
         <text class="us-sm">打包成一个文件带走</text>
       </view>
       <view v-if="demo" class="us-row" @tap="clearDemoTap">
-        <view class="app-ic" v-html="ICON.trash"></view>
+        <AppIcon class="app-ic" name="icon-trash" color="ink" />
         <text>清除演示记录</text>
         <text class="us-sm">不影响自己写的</text>
       </view>
       <view class="us-row" @tap="clearAllTap">
-        <view class="app-ic" v-html="ICON.trash"></view>
+        <AppIcon class="app-ic" name="icon-trash" color="ink" />
         <text>清空全部记录</text>
         <text class="us-sm">无法恢复</text>
       </view>
@@ -103,6 +103,7 @@
 </template>
 
 <script>
+import AppIcon from './AppIcon.vue'
 import ThemeToggle from './ThemeToggle.vue'
 import { ICON } from '../js/icons.js'
 import { S, selfId, otherId, nameOf, shortName, colorOf, stats, hasDemo, clearDemo, clearAll, touch, toast } from '../js/store.js'
@@ -114,7 +115,7 @@ import { keyOf } from '../js/util.js'
 
 export default {
   name: 'UsView',
-  components: { ThemeToggle },
+  components: { AppIcon, ThemeToggle },
   props: { on: Boolean },
   data() {
     return { ICON, S, theme, COLORS, MY_COLORS, THEIR_COLORS, RELATIONS, auth, sync, UI }
