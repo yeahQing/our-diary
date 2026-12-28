@@ -28,5 +28,7 @@
 .u235-sm li::before{counter-increment:n;content:counter(n);position:absolute;left:0;top:8px;width:18px;height:18px;border-radius:6px;background:color-mix(in srgb,#A855F7 14%,transparent);color:#9333EA;font-size:10px;font-weight:900;text-align:center;line-height:18px}
 .u235-cu::after{content:"";display:inline-block;width:2px;height:12px;margin-left:1px;vertical-align:-2px;background:#A855F7;animation:u235-bl .8s steps(1) infinite}
 @keyframes u235-bl{50%{opacity:0}}
+/* #ifndef MP-WEIXIN */
 .u235 button:focus-visible{outline:2px solid var(--ux-accent);outline-offset:2px}
+/* #endif */
 @media (prefers-reduced-motion: reduce){.u235-tx,.u235-sm,.u235-tx span{transition:none}.u235-cu::after{animation:none}}

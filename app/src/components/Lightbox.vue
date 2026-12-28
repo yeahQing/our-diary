@@ -25,7 +25,9 @@
         @tap="vtap"
       >
         <view class="u061-img" :class="imgCls" :style="imgStyle">
-          <image v-if="p.src" class="app-img" :src="p.src" mode="aspectFill"></image>
+          <!-- 大图用 aspectFit：aspectFill 会把竖图/横图裁掉边，看照片的人还以为图坏了 -->
+          <image v-if="p.src && !err" class="app-img" :src="p.src" mode="aspectFit" @error="onErr"></image>
+          <view v-else-if="p.src && err" class="lb-errbox"><text>照片加载失败了，下拉关闭后再试</text></view>
           <!-- #ifndef MP-WEIXIN -->
           <view v-else class="lb-art" v-html="artHtml"></view>
           <!-- #endif -->
@@ -34,7 +36,7 @@
           <!-- #endif -->
         </view>
         <view class="u061-ui">
-          <text class="u061-zoom">2× 放大</text>
+          <text class="u061-zoom">{{ z > 1 ? '双击还原' : '双击放大' }}</text>
           <AppIcon class="u061-x" name="x24" color="white" aria-label="关闭" @tap.stop="close" @touchstart.stop />
           <view class="u061-cap" aria-live="polite">
             <view>
@@ -61,10 +63,10 @@ function clamp(v, lo, hi) { return Math.min(0, Math.max(lo, v)) }
 
 export default {
   name: 'Lightbox',
-  components: { AppIcon, AppIcon },
+  components: { AppIcon },
   data() {
     return {
-      X24, LB, on: false, ready: false, photos: [], cur: 0, z: 1,
+      X24, LB, on: false, ready: false, photos: [], cur: 0, z: 1, err: false,
       box: Object.assign({}, FULL), noAnim: true, so: '1',
       viewTf: '', imgTf: '', smooth: true, animCls: '',
       W: 375, H: 812, ox: 0, oy: 0
@@ -119,6 +121,7 @@ export default {
       this.viewTf = ''
       this.so = '1'
       this.ready = false
+      this.err = false
       this.noAnim = true
       const self = this
       this.measure(function (R, r) {
@@ -146,7 +149,8 @@ export default {
       this.viewTf = ''
       this.so = '0'
       this.measure(function (R, r) {
-        if (r) self.box = { l: r.left - R.left, t: r.top - R.top, w: r.width + 'px', h: r.height + 'px', r: TH }
+        // R 可能量不到（页面刚好在切换），没有参照点就直接收起
+        if (r && R) self.box = { l: r.left - R.left, t: r.top - R.top, w: r.width + 'px', h: r.height + 'px', r: TH }
         setTimeout(function () {
           self.on = false
           self.noAnim = true
@@ -157,6 +161,7 @@ export default {
         }, 540)
       })
     },
+    onErr() { this.err = true },
     setZoom(nz, px, py) {
       const W = this.W, H = this.H, z = this.z
       if (nz > 1) {
@@ -176,6 +181,7 @@ export default {
       this.z = 1
       this.tx = 0
       this.ty = 0
+      this.err = false
       this.imgTf = ''
       const self = this
       this.animCls = ''

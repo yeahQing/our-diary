@@ -15,9 +15,13 @@
 .u078-rep svg,.u078-rb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .u078-rep.full{background:var(--ux-accent);color:var(--ux-accent-ink)}
 .u078-rb{width:28px;height:28px;flex:none;margin:0 4px;border:0;padding:0;border-radius:50%;display:grid;place-items:center;background:none;color:var(--ux-ink-3);opacity:0;transition:opacity .2s,background-color .2s}
+/* #ifndef MP-WEIXIN */
 .u078-m:hover .u078-rb,.u078-rb:focus-visible{opacity:1}
+/* #endif */
 .u078-rb:hover{background:var(--ux-surface-2);color:var(--ux-ink)}
+/* #ifndef MP-WEIXIN */
 .u078-rb:focus-visible{outline:2px solid var(--ux-accent);outline-offset:1px}
+/* #endif */
 @media (hover:none){.u078-rb{display:none}}
 .u078-m.in{animation:u078-in .5s var(--ux-spring)}
 @keyframes u078-in{from{opacity:0;transform:translateY(16px) scale(.9)}}
@@ -36,14 +40,20 @@
 .u078-rbox span em{display:block;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .u078-rx{width:26px;height:26px;border:0;padding:0;border-radius:50%;display:grid;place-items:center;background:none;color:var(--ux-ink-3)}
 .u078-rx svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+/* #ifndef MP-WEIXIN */
 .u078-rx:focus-visible{outline:2px solid var(--ux-accent)}
+/* #endif */
 .u078-bar{display:flex;align-items:center;gap:8px;padding:0 12px 14px}
 .u078-in{flex:1;min-width:0;height:46px;padding:0 16px;border:0;border-radius:23px;background:var(--ux-surface-2);font-size:14.5px;color:var(--ux-ink);outline:none;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .2s}
-.u078-in:focus-visible{outline:none;box-shadow:inset 0 0 0 1.5px var(--ux-accent)}
+/* #ifndef MP-WEIXIN */
+.u078-in:focus-visible{outline:none}
+/* #endif */
 .u078-send{position:relative;width:46px;height:46px;flex:none;border:0;padding:0;border-radius:50%;background:var(--ux-surface-2);color:var(--ux-ink-2);transition:background-color .3s,color .3s,transform .3s var(--ux-spring)}
 .u078-send.go{background:var(--ux-accent);color:var(--ux-accent-ink)}
 .u078-send:active{transform:scale(.88)}
+/* #ifndef MP-WEIXIN */
 .u078-send:focus-visible{outline:2px solid var(--ux-accent);outline-offset:2px}
+/* #endif */
 .u078-send svg{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s var(--ux-spring),opacity .2s}
 .u078-send .s{transform:scale(.3) rotate(-45deg);opacity:0}
 .u078-send.go .s{transform:none;opacity:1}

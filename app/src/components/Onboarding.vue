@@ -1,193 +1,110 @@
-<!-- Lucian UX/UI Prompt #042 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#042 -->
-<!-- 首次进入的分步引导：按「下一步」，进度线填充到下一个圆圈，走过的步骤变成对勾；内容朝前进的方向滑入；
-     最后一步的按钮换成别的文字。原元素固定 4 步、内容写死，这里步骤数和每一步的内容由页面决定。
-     设计稿里的第二步是「邀请 TA」（二维码），那要等同步功能做好才有用，这一版换成了「TA 是谁」。
-     原设计稿直接改元素的行内样式来切换步骤，这里改成由页面状态算出每一步的位置和透明度。 -->
+<!-- 单屏引导（2026-12-23 重设计）：注册时还没配对，「TA 是谁」没有意义；
+     登录的老账号直接用云端身份进主界面，也不会走到这里——所以引导只剩一件事：
+     介绍一下自己（名字/头像/专属色），一个按钮开始记录。
+     内部控件沿用原 Lucian #042 的字段/头像行/色板样式（u042-fld/avs/pal）。 -->
 <template>
   <view class="ob" :class="{ 'is-in': on }">
-    <view class="ux u042" :class="{ 'is-last': cur === steps.length - 1 }" :style="{ '--p': (cur / (steps.length - 1)).toFixed(3) }">
-      <view class="u042-steps" aria-label="设置步骤">
-        <view class="u042-line" aria-hidden="true"><view class="u042-fill"></view></view>
-        <view v-for="(s, i) in steps" :key="s.label" class="u042-st" :class="{ done: i < cur, cur: i === cur }">
-          <view
-            class="u042-dot"
-            role="button"
-            :aria-label="'第 ' + (i + 1) + ' 步，' + s.label + (i < cur ? '，已完成' : i === cur ? '，当前步骤' : '')"
-            :aria-current="i === cur ? 'step' : 'false'"
-            @tap="backTo(i)"
-          >
-            <text class="u042-num">{{ i + 1 }}</text>
-            <AppIcon class="sv" name="check16" color="white" />
-          </view>
-          <text class="u042-lab">{{ s.label }}</text>
+    <view class="ob-card">
+      <view class="ob-brand" aria-hidden="true" v-html="HEART"></view>
+      <text class="ob-h">先介绍一下自己</text>
+      <text class="ob-p">名字、头像和专属色，都会显示给 TA</text>
+
+      <view class="u042-fld ob-fld">
+        <view class="u042-av" :style="avBg(ALL_COLORS[color] ? ALL_COLORS[color][1] : ALL_COLORS[0][1])">
+          <!-- #ifndef MP-WEIXIN -->
+          <view v-if="face(avatar)" class="u042-av-face" v-html="face(avatar)"></view>
+          <!-- #endif -->
+          <text class="u042-av-tx" v-show="!face(avatar)">{{ (name.trim() || '我').charAt(0) }}</text>
         </view>
+        <input class="u042-fld-in" v-model="name" placeholder="写一个名字" aria-label="昵称" :focus="focusName" maxlength="12" />
+        <text class="u042-fld-s">昵称</text>
       </view>
 
-      <view class="u042-view" aria-live="polite">
+      <text class="ob-h2">选一个专属头像</text>
+      <view class="u042-avs" role="radiogroup" aria-label="我的头像">
         <view
-          v-for="(s, i) in steps"
-          :key="s.label"
-          class="u042-pane"
-          :class="{ on: i === cur, 'no-t': entering && i === cur }"
-          :aria-hidden="i === cur ? 'false' : 'true'"
-          :style="paneStyle(i)"
-        >
-          <scroll-view v-if="i === cur" class="u042-pane-body" scroll-y>
-            <!-- 第 1 步：我是谁 -->
-            <block v-if="i === 0">
-              <text class="u042-h4">先介绍一下自己</text>
-              <text class="u042-p">这是 TA 看到的名字</text>
-              <view class="u042-fld">
-                <view class="u042-av" :style="{ background: 'linear-gradient(135deg,' + COLORS.me[color][1] + ',' + COLORS.me[color][1] + '22)' }"></view>
-                <input class="u042-fld-in" v-model="name" placeholder="写一个名字" aria-label="昵称" :focus="focusAt === 0" maxlength="12" />
-                <text class="u042-fld-s">昵称</text>
-              </view>
-              <text class="u042-h4 u042-sub">选一个专属色</text>
-              <view class="u042-chips" role="radiogroup" aria-label="我的专属色">
-                <view
-                  v-for="(c, k) in MY_COLORS"
-                  :key="c"
-                  class="u042-chip"
-                  :class="{ on: color === k }"
-                  role="radio"
-                  :aria-checked="color === k ? 'true' : 'false'"
-                  @tap="color = k"
-                ><view class="app-dot" :style="{ background: COLORS.me[k][1] }"></view><text>{{ c }}</text></view>
-              </view>
-            </block>
-
-            <!-- 第 2 步：TA 是谁 -->
-            <block v-else-if="i === 1">
-              <text class="u042-h4">TA 是谁</text>
-              <text class="u042-p">先把 TA 的名字写上，之后可以随时改</text>
-              <view class="u042-fld">
-                <view class="u042-av" :style="{ background: 'linear-gradient(135deg,' + COLORS.them[pcolor][1] + ',' + COLORS.them[pcolor][1] + '22)' }"></view>
-                <input class="u042-fld-in" v-model="pname" placeholder="TA 的名字" aria-label="TA 的昵称" :focus="focusAt === 1" maxlength="12" />
-                <text class="u042-fld-s">昵称</text>
-              </view>
-              <text class="u042-h4 u042-sub">你们是什么关系？</text>
-              <view class="u042-chips" role="radiogroup" aria-label="关系">
-                <view
-                  v-for="r in RELATIONS"
-                  :key="r"
-                  class="u042-chip"
-                  :class="{ on: relation === r }"
-                  role="radio"
-                  :aria-checked="relation === r ? 'true' : 'false'"
-                  @tap="relation = r"
-                ><text>{{ r }}</text></view>
-              </view>
-              <text class="u042-h4 u042-sub">TA 的专属色</text>
-              <view class="u042-chips" role="radiogroup" aria-label="TA 的专属色">
-                <view
-                  v-for="(c, k) in THEIR_COLORS"
-                  :key="c"
-                  class="u042-chip"
-                  :class="{ on: pcolor === k }"
-                  role="radio"
-                  :aria-checked="pcolor === k ? 'true' : 'false'"
-                  @tap="pcolor = k"
-                ><view class="app-dot" :style="{ background: COLORS.them[k][1] }"></view><text>{{ c }}</text></view>
-              </view>
-            </block>
-
-            <!-- 第 3 步：演示记录 -->
-            <block v-else-if="i === 2">
-              <text class="u042-h4">先放一些演示记录吗？</text>
-              <text class="u042-p">演示记录是编好的 7 个月内容，用来试试回看、筛选和日历。里面的名字会换成你们俩的，随时可以在「我们」里清除。</text>
-              <view class="u042-sw" :class="{ on: demo }" role="switch" :aria-checked="demo ? 'true' : 'false'" aria-label="放一些演示记录" @tap="demo = !demo">
-                <view class="u042-sw-t"><text>放一些演示记录</text><text class="u042-sw-s">{{ demo ? '会放进大约 100 天的演示内容' : '从空白开始' }}</text></view>
-                <view class="u042-knob"></view>
-              </view>
-            </block>
-
-            <!-- 第 4 步：开始 -->
-            <block v-else>
-              <view class="u042-done">
-                <view class="u042-big" :class="{ 'is-on': on }"><AppIcon class="sv" name="check34" color="white" /></view>
-                <text class="u042-h4">都准备好了</text>
-                <text class="u042-p u042-done-p">从今天开始，每天留下一句</text>
-              </view>
-            </block>
-          </scroll-view>
-        </view>
+          class="u042-ava"
+          :class="{ on: avatar === '' }"
+          role="radio"
+          :aria-checked="avatar === '' ? 'true' : 'false'"
+          aria-label="用名字开头的字"
+          @tap="avatar = ''"
+        ><text class="u042-ava-tx">{{ (name.trim() || '我').charAt(0) }}</text></view>
+        <!-- #ifndef MP-WEIXIN -->
+        <view
+          v-for="a in AVATARS"
+          :key="a.id"
+          class="u042-ava"
+          :class="{ on: avatar === a.id }"
+          role="radio"
+          :aria-checked="avatar === a.id ? 'true' : 'false'"
+          :aria-label="a.name"
+          @tap="avatar = a.id"
+        ><view class="u042-ava-face" v-html="face(a.id)"></view></view>
+        <!-- #endif -->
       </view>
 
-      <view class="u042-foot">
-        <view class="u042-b u042-prev" :aria-disabled="cur === 0 ? 'true' : 'false'" @tap="prev"><text>上一步</text></view>
-        <view class="u042-b u042-next" @tap="next"><text>{{ cur === steps.length - 1 ? '开始记录' : '下一步' }}</text></view>
+      <text class="ob-h2">选一个专属色</text>
+      <view class="u042-pal" role="radiogroup" aria-label="我的专属色">
+        <view
+          v-for="(c, k) in ALL_COLORS"
+          :key="c[0]"
+          class="u042-pali"
+          :class="{ on: color === k }"
+          role="radio"
+          :aria-checked="color === k ? 'true' : 'false'"
+          :aria-label="c[0]"
+          @tap="color = k"
+        ><view class="u042-pali-dot" :style="{ background: c[1] }"></view></view>
       </view>
+      <text class="u042-palname">{{ ALL_COLORS[color] ? ALL_COLORS[color][0] : '' }}</text>
+
+      <view class="ob-go" role="button" aria-label="开始记录" @tap="finish"><text>开 始 记 录</text></view>
+      <text class="ob-note">TA 的名字、头像和你们的关系，配对之后自动同步过来，随时都能改</text>
     </view>
   </view>
 </template>
 
 <script>
-import AppIcon from './AppIcon.vue'
-import { CHECK16, CHECK34 } from '../js/icons.js'
-import { RELATIONS } from '../js/theme.js'
-import { COLORS, MY_COLORS, THEIR_COLORS } from '../js/theme.js'
+import { ALL_COLORS } from '../js/theme.js'
+import { AVATARS, avatarArt } from '../js/avatars.js'
+import { auth } from '../js/auth.js'
 import { toast } from '../js/store.js'
+
+const HEART = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 20 C7 15.5 4 12.6 4 9.4 C4 7 5.9 5.2 8.2 5.2 C9.7 5.2 11.1 6 12 7.3 C12.9 6 14.3 5.2 15.8 5.2 C18.1 5.2 20 7 20 9.4 C20 12.6 17 15.5 12 20 Z" fill="currentColor"/></svg>'
 
 export default {
   name: 'Onboarding',
-  components: { AppIcon },
   emits: ['done'],
   data() {
-    return {
-      CHECK16, CHECK34, COLORS, MY_COLORS, THEIR_COLORS, RELATIONS,
-      steps: [{ label: '我是谁' }, { label: 'TA 是谁' }, { label: '演示记录' }, { label: '开始' }],
-      cur: 0, dir: 1, entering: false, on: false, focusAt: -1,
-      name: '', color: 0, pname: '', pcolor: 0, relation: RELATIONS[0], demo: true
-    }
+    return { HEART, ALL_COLORS, AVATARS, name: '', color: 0, avatar: '', on: false, focusName: false }
   },
   mounted() {
     const self = this
+    // 登出后再登录时引导会重走一遍（仅注册新号会到这）：名字用云端昵称预填，少打一次字
+    if (auth.on && auth.nickname) this.name = auth.nickname
     setTimeout(function () { self.on = true }, 40)
   },
   methods: {
-    paneStyle(i) {
-      if (i === this.cur) {
-        if (this.entering) return { opacity: 0, transform: 'translateX(' + (this.dir * 40) + '%)' }
-        return { opacity: 1, transform: 'none' }
-      }
-      return { opacity: 0, transform: 'translateX(' + (i < this.cur ? -40 : 40) + '%)' }
+    /* 头像 SVG（v-html 用）；没选头像时返回空串，界面回退成名字首字 */
+    face(id) { return avatarArt(id) },
+    /* 专属色圆底：从右上到左下的浅渐变（和记录流里的头像同款） */
+    avBg(hex) {
+      return { background: 'linear-gradient(135deg,' + hex + ',' + hex + '22)' }
     },
-    go(i) {
-      if (i < 0 || i > this.steps.length - 1 || i === this.cur) return
-      const self = this
-      this.dir = i > this.cur ? 1 : -1
-      this.entering = true
-      this.cur = i
-      // 先把新的这一步摆到进来的方向上（不播过渡），下一帧再滑到原位
-      this.$nextTick(function () {
-        setTimeout(function () { self.entering = false }, 40)
-      })
-    },
-    backTo(i) {
-      if (i < this.cur) this.go(i)
-    },
-    prev() {
-      if (this.cur > 0) this.go(this.cur - 1)
-    },
-    next() {
-      if (this.cur === this.steps.length - 1) {
-        this.$emit('done', {
-          name: this.name.trim(),
-          color: this.color,
-          partnerName: this.pname.trim() || 'TA',
-          partnerColor: this.pcolor,
-          relation: this.relation,
-          demo: this.demo
-        })
-        return
-      }
-      if (this.cur === 0 && !this.name.trim()) {
+    finish() {
+      if (!this.name.trim()) {
         toast('先写一个自己的名字')
-        this.focusAt = -1
-        this.$nextTick(() => { this.focusAt = 0 })
+        this.focusName = false
+        this.$nextTick(() => { this.focusName = true })
         return
       }
-      this.go(this.cur + 1)
+      // TA 的名字/头像/关系都不在这里定：配对后云端自动同步，关系随时能在「我的资料」里改
+      this.$emit('done', {
+        name: this.name.trim(),
+        color: this.color,
+        avatar: this.avatar
+      })
     }
   }
 }

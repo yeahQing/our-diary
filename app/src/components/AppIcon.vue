@@ -5,7 +5,7 @@
   <view class="app-ico" :style="sty" v-html="svg"></view>
   <!-- #endif -->
   <!-- #ifdef MP-WEIXIN -->
-  <image class="app-ico" :style="sty" :src="png" mode="aspectFit" />
+  <view class="app-ico" :style="sty"><image class="mp-ico" :src="png" mode="aspectFit" /></view>
   <!-- #endif -->
 </template>
 

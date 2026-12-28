@@ -1,5 +1,5 @@
 {
-    "name" : "两人日记",
+    "name" : "爱同框",
     "appid" : "__UNI__BBF66B9",
     "description" : "两个人的每日记录",
     "versionName" : "0.1.0",
@@ -43,14 +43,23 @@
                 "dSYMs" : false
             },
             /* SDK配置 */
-            "sdkConfigs" : {}
+            "sdkConfigs" : {},
+            /* 应用图标（由 src/static/appicon-1024.png 生成） */
+            "icons" : {
+                "android" : {
+                    "hdpi" : "static/appicons/hdpi-72x72.png",
+                    "xhdpi" : "static/appicons/xhdpi-96x96.png",
+                    "xxhdpi" : "static/appicons/xxhdpi-144x144.png",
+                    "xxxhdpi" : "static/appicons/xxxhdpi-192x192.png"
+                }
+            }
         }
     },
     /* 快应用特有相关 */
     "quickapp" : {},
     /* 微信小程序特有相关 */
     "mp-weixin" : {
-        "appid" : "wx22c235cde680ccd7",
+        "appid" : "wxf8f0b2a18474a635",
         "setting" : {
             "urlCheck" : false
         },

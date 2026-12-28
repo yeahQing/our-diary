@@ -1,0 +1,15 @@
+[{
+  "IndexName": "pair_day_unique",
+  "MgoKeySchema": {
+    "MgoIndexKeys": [{ "Name": "pairId", "Direction": "1" }, { "Name": "day", "Direction": "1" }],
+    "MgoIsUnique": true,
+    "MgoIsSparse": false
+  }
+}, {
+  "IndexName": "pair_updated",
+  "MgoKeySchema": {
+    "MgoIndexKeys": [{ "Name": "pairId", "Direction": "1" }, { "Name": "updatedAt", "Direction": "-1" }],
+    "MgoIsUnique": false,
+    "MgoIsSparse": false
+  }
+}]

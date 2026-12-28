@@ -71,11 +71,13 @@
         :focus="wantFocus"
         placeholder="说点什么…"
         aria-label="写一条分享"
+        :maxlength="2000"
         confirm-type="send"
         @focus="focus = true"
         @blur="focus = false"
         @confirm="submit"
       />
+      <view v-if="nearLimit" class="cmp-cnt"><text>{{ text.length }}/2000</text></view>
       <view
         ref="mic"
         class="u078-send u333-mic"
@@ -98,7 +100,7 @@
 import AppIcon from './AppIcon.vue'
 import { S, peek, weatherOf, toast } from '../js/store.js'
 import { sync } from '../js/sync.js'
-import { MOODS, MOOD_EMOJI } from '../js/demo.js'
+import { MOODS, MOOD_EMOJI } from '../js/moods.js'
 import { recStart, recStop, recCancel, savePhoto } from '../js/audio.js'
 import { art, MIC, SEND, PLUS, X12, TRASH, CLOUD } from '../js/icons.js'
 import { bindMouse } from '../js/touch.js'
@@ -117,7 +119,7 @@ function wxIcon(w) {
 
 export default {
   name: 'Composer',
-  components: { AppIcon, AppIcon },
+  components: { AppIcon },
   props: {
     edit: { type: Object, default: null },
     dayKey: { type: String, required: true }
@@ -142,9 +144,11 @@ export default {
     p() { return peek(this.dayKey, this.pActor()) },
     moodSet() { return !!this.p.moodSet },
     moodText() {
+      if (!this.moodSet) return '心情'   // 没选过就别装作选了「一般」
       const m = this.p.mood || 3
       return MOOD_EMOJI[m] + ' ' + MOODS[m]
     },
+    nearLimit() { return this.text.length > 1800 },
     wxText() {
       const w = weatherOf(this.dayKey)
       return w ? wxIcon(w) + ' ' + w : '天气 · 位置'
@@ -190,7 +194,6 @@ export default {
           if (b && r && r.width) self.fx = ((r.left + r.width / 2 - b.left - 160) / 130) || 1
         })
     },
-    sync() { },
     focusInput() {
       const self = this
       this.wantFocus = false
@@ -199,7 +202,8 @@ export default {
     /* 发送（或保存编辑） */
     submit() {
       if (this.swallow) { this.swallow = false; return }      // 按住录音松开后系统会补一次点击，这里拦掉
-      const v = this.text.trim()
+      // maxlength 只拦键盘输入，拦不住粘贴溢出的部分；服务端 2000 字硬截断，这里先切齐，免得双端不一致
+      const v = this.text.trim().slice(0, 2000)
       if (!v && !this.picks.length) {
         this.bumping = true
         setTimeout(() => { this.bumping = false }, 320)
@@ -230,7 +234,9 @@ export default {
           success(res) {
             const paths = res.tempFilePaths || []
             paths.forEach(function (p) {
-              savePhoto(p).then(function (src) { self.picks.push({ src: src }) })
+              savePhoto(p)
+                .then(function (src) { self.picks.push({ src: src }) })
+                .catch(function () { toast('这张照片没能保存下来，换一张试试') })
             })
             self.focusInput()
           },
@@ -248,7 +254,12 @@ export default {
       })
     },
     rmPick(k) {
+      const p = this.picks[k]
       this.picks.splice(k, 1)
+      // 已经落盘的照片顺手删掉，不然磁盘上留一堆没人引用的文件
+      if (p && p.src && /^_doc\//.test(p.src)) {
+        try { uni.removeSavedFile({ filePath: p.src }) } catch (e) { }
+      }
     },
     devPhoto() {
       if (!DEV) return
@@ -284,8 +295,18 @@ export default {
       this.trash = false
       this.tm = '0:00'
       this.recN++
-      recStart()
       const self = this
+      recStart(function () {
+        // 没拿到麦克风（权限被拒/设备不支持）：复位 UI，绝不能发一条没有声音的语音
+        if (!self.rec) return
+        self.rec = false
+        clearInterval(self.iv)
+        self.bars = []
+        self.tm = '0:00'
+        self.dx = 0
+        self.o = '1'
+        toast('没拿到麦克风权限，在手机设置里允许后再试')
+      })
       this.iv = setInterval(function () {
         if (!self.rec) { clearInterval(self.iv); return }
         const s = (Date.now() - self.t0) / 1000
@@ -294,6 +315,11 @@ export default {
         self.lv = self.lvN.toFixed(2)
         self.bars.push(Math.max(3, self.lvN * 26) | 0)
         if (self.bars.length > 60) self.bars.shift()
+        // 55 秒就自己停：系统 60 秒强停会吞掉文件回调，等用户松手就来不及了
+        if (s >= 55) {
+          toast('最长录 60 秒，这条帮你发出去了')
+          self.recEnd(true)
+        }
       }, 70)
     },
     recMove(x) {
@@ -325,7 +351,11 @@ export default {
         return
       }
       recStop().then(function (audio) {
-        self.$emit('send', { voice: true, dur: dur, bars: bars, audio: audio })
+        // 拿不到声音文件就当场放弃，绝不发一条「有时长没声音」的空语音
+        if (!audio) { toast('这条录音没能保存下来，再试一次吧'); return }
+        self.$emit('send', { voice: true, dur: Math.min(dur, 60), bars: bars, audio: audio })
+      }).catch(function () {
+        toast('这条录音没能保存下来，再试一次吧')
       })
     },
     recCancel() {

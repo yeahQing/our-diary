@@ -7,8 +7,13 @@
       :class="{ me: mine, in: animate, drag: drag, 'app-late': e.late }"
       :style="rowStyle"
     >
-      <!-- 发送者的小头像（设计稿里没有，加了方便一眼认人） -->
-      <view class="app-av" aria-hidden="true" :style="{ background: 'linear-gradient(135deg,' + avColor + ',' + avColor + '22)' }"><text>{{ avName }}</text></view>
+      <!-- 发送者的小头像（设计稿里没有，加了方便一眼认人）；选了内置头像就画头像，没选显示名字首字 -->
+      <view class="app-av" aria-hidden="true" :style="{ background: 'linear-gradient(135deg,' + avColor + ',' + avColor + '22)' }">
+        <!-- #ifndef MP-WEIXIN -->
+        <view v-if="avFace" class="app-av-face" v-html="avFace"></view>
+        <!-- #endif -->
+        <text v-show="!avFace">{{ avName }}</text>
+      </view>
 
       <AppIcon v-if="mine" class="u078-rep" :class="{ full: full }" aria-hidden="true" name="arrow" color="ink" />
 
@@ -63,7 +68,8 @@ import AppIcon from './AppIcon.vue'
 import PhotoThumbs from './PhotoThumbs.vue'
 import { ARROW } from '../js/icons.js'
 import { PLAY, togglePlay } from '../js/audio.js'
-import { S, shortName, colorOf } from '../js/store.js'
+import { S, shortName, colorOf, avatarOf } from '../js/store.js'
+import { avatarArt } from '../js/avatars.js'
 import { dur } from '../js/util.js'
 import { bindMouse } from '../js/touch.js'
 
@@ -110,6 +116,12 @@ export default {
     timeText() { return PLAY.id === this.e.id && PLAY.left > 0 ? dur(PLAY.left) : this.durText },
     avName() { return shortName(this.e.by) || '?' },
     avColor() { return colorOf(this.e.by) },
+    avFace() {
+      // #ifdef MP-WEIXIN
+      return ''   // 小程序端暂不画头像，回退首字
+      // #endif
+      return avatarArt(avatarOf(this.e.by))
+    },
   },
   created() {
     this.down = false

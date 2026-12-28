@@ -2,7 +2,7 @@
   "name": "our-diary",
   "version": "0.1.0",
   "private": true,
-  "description": "两人日记 · 两个人的每日记录（uni-app）",
+  "description": "爱同框 · 两个人的每日记录（uni-app）",
   "scripts": {
     "dev:h5": "uni",
     "dev:app": "uni -p app",

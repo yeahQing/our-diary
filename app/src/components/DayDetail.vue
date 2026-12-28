@@ -11,7 +11,8 @@
         <text class="dt-t">{{ title }}</text>
         <text class="dt-s">{{ entries.length }} 条分享 · {{ sealText }}</text>
       </view>
-      <text class="app-wx">{{ weather }}</text>
+      <!-- 天气位：这一版天气还没做，只有演示数据带天气；空着就别渲染，免得剩一个莫名其妙的空圆点 -->
+      <text v-if="weather" class="app-wx">{{ weather }}</text>
     </view>
 
     <scroll-view class="dt-sc" scroll-y>
@@ -138,7 +139,12 @@ export default {
     isToday() { return this.k === keyOf(new Date()) },
     entries() { return entriesOf(this.k) },
     saved() { return keysOf(this.k) },
-    points() { return this.saved || genKeys(this.k) },
+    points() {
+      const s = this.saved
+      if (s && s.length) return s
+      const g = genKeys(this.k)
+      return g.length ? g : ['这一天还没有可提炼的内容']   // 界面占位话，不落库
+    },
     sentences() {
       const me = this.me, ks = this.points, out = []
       this.entries.forEach(function (e) {
@@ -159,7 +165,7 @@ export default {
       const d = dateOf(this.k)
       return (d.getMonth() + 1) + '月' + d.getDate() + '日'
     },
-    weather() { return weatherOf(this.k) || '·' },
+    weather() { return weatherOf(this.k) },
     sealText() {
       const a = peek(this.k, this.me).sealed, b = peek(this.k, this.other).sealed
       return a && b ? '两人都已封存' : a ? '我已封存' : b ? 'TA 已封存' : '还在记录'
@@ -203,9 +209,10 @@ export default {
     /* 生成：光线扫过正文（1700ms），正文折起、摘要展开，然后逐字打出 */
     generate() {
       if (this.busy) return
+      const ks = genKeys(this.k)
+      if (!ks.length) { toast('这一天还没有可提炼的内容，多写几条再来'); return }
       this.busy = true
       const self = this
-      const ks = genKeys(this.k)
       this.later(1700 + 650, function () { self.write(ks) })
       this.later(1700 + 250, function () {
         self.isSum = true
@@ -261,13 +268,12 @@ export default {
     },
     saveKeys() {
       const vals = this.draft.map(function (s) { return String(s || '').trim() }).filter(Boolean)
-      if (vals.length) {
-        setKeys(this.k, vals)
-        this.typed = vals.slice()
-        this.isSum = true
-        this.done = true
-        toast('关键记录已更新')
-      }
+      // 全清空也算一次明确的保存（把记录清掉），不能一声不吭地当没看见
+      setKeys(this.k, vals)
+      this.typed = vals.slice()
+      this.isSum = true
+      this.done = true
+      toast(vals.length ? '关键记录已更新' : '关键记录已清空')
       this.editingKeys = false
     }
   }

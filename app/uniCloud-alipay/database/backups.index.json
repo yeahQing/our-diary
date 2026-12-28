@@ -1,0 +1,15 @@
+[{
+  "IndexName": "rid_unique",
+  "MgoKeySchema": {
+    "MgoIndexKeys": [{ "Name": "rid", "Direction": "1" }],
+    "MgoIsUnique": true,
+    "MgoIsSparse": false
+  }
+}, {
+  "IndexName": "uid",
+  "MgoKeySchema": {
+    "MgoIndexKeys": [{ "Name": "uid", "Direction": "1" }],
+    "MgoIsUnique": false,
+    "MgoIsSparse": false
+  }
+}]

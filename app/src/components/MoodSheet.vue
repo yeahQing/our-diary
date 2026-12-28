@@ -25,7 +25,7 @@
 
 <script>
 import { S, setMood, peek } from '../js/store.js'
-import { MOODS, MOOD_EMOJI } from '../js/demo.js'
+import { MOODS, MOOD_EMOJI } from '../js/moods.js'
 import { UI } from '../js/ui.js'
 
 export default {

@@ -10,7 +10,7 @@
     <!-- 已配对 -->
     <block v-else-if="auth.paired">
       <view class="acc-me">
-        <view class="app-dot" :style="{ background: COLORS.them[pcolor] && COLORS.them[pcolor][1] }"></view>
+        <view class="app-dot" :style="{ background: ALL_COLORS[pcolor] && ALL_COLORS[pcolor][1] }"></view>
         <view class="acc-me-t">
           <text class="acc-b">{{ auth.partner ? auth.partner.nickname : 'TA' }}</text>
           <text class="acc-s">已配对 · 记录互相可见</text>
@@ -30,7 +30,7 @@
           <view class="pair-copy app-btn" @tap="copyCode"><text>复制邀请码</text></view>
         </block>
         <block v-else>
-          <view class="app-btn is-pri" :class="{ 'is-busy': busy }" @tap="makeCode"><text>生成我的邀请码</text></view>
+          <view class="pair-gen" :class="{ 'is-busy': busy }" role="button" @tap="makeCode"><text>生成我的邀请码</text></view>
           <text class="pair-s">生成后把码发给 TA，TA 在这里输入就配上了</text>
         </block>
       </view>
@@ -46,15 +46,15 @@
         <view class="app-btn" @tap="scan"><text>扫码填入</text></view>
         <!-- #endif -->
       </view>
-      <text class="pair-tip">一个人同时只能和一位配对。配对后本机的记录会自动同步到云端（演示记录除外）。</text>
+      <text class="pair-tip">一个人同时只能和一位配对。配对后本机的记录会自动同步到云端。</text>
     </block>
   </view>
 </template>
 
 <script>
 import { auth, makeInvite, bindByCode, unbind, refreshPair } from '../js/auth.js'
-import { toast } from '../js/store.js'
-import { COLORS } from '../js/theme.js'
+import { S, toast } from '../js/store.js'
+import { ALL_COLORS } from '../js/theme.js'
 import { onPaired, onUnpaired } from '../js/sync.js'
 import qrcode from 'qrcode-generator'
 
@@ -79,7 +79,7 @@ function qrSvgOf(code) {
 export default {
   name: 'PairSheet',
   data() {
-    return { auth, COLORS, code: '', codeExpire: 0, qrSvg: '', theirCode: '', busy: false, fi: -1, now: Date.now() }
+    return { auth, ALL_COLORS, code: '', codeExpire: 0, qrSvg: '', theirCode: '', busy: false, fi: -1, now: Date.now() }
   },
   computed: {
     pcolor() { return (auth.partner && auth.partner.color) || 0 },
@@ -124,7 +124,13 @@ export default {
     copyCode() {
       uni.setClipboardData({
         data: this.code,
-        success() { toast('邀请码已复制，发给 TA 吧') }
+        // #ifdef H5
+        // 网页版复制成功后自带「已复制」提示，这里不用再弹一个
+        // #endif
+        // #ifndef H5
+        success() { toast('邀请码已复制，发给 TA 吧') },
+        // #endif
+        fail() { toast('没复制上，手动抄一下邀请码') }
       })
     },
     async doBind() {
@@ -132,7 +138,8 @@ export default {
       if (this.busy || !/^\d{6}$/.test(code)) { toast('要 6 位数字邀请码'); return }
       this.busy = true
       try {
-        await bindByCode(code)
+        // 绑定时把自己的关系播种到新配对空间里，之后要改就得走双方同意
+        await bindByCode(code, S.profile.relation)
         onPaired()
         toast('配对成功！本机记录开始同步到云端')
         this.theirCode = ''

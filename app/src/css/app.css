@@ -1,5 +1,5 @@
 /* ============================================================
-   两人日记 · uni-app 版的页面布局，以及把 Lucian 元素放进真实页面时做的适配。
+   爱同框 · uni-app 版的页面布局，以及把 Lucian 元素放进真实页面时做的适配。
    每处适配都标了对应的元素编号。元素自身的样式在 el-NNN.css 里，原样未改；
    这里只用更高的优先级覆盖布局相关的部分。
 
@@ -10,7 +10,7 @@
 
 /* ---------- 基础 ---------- */
 .app{
-  --tab-h:84px;--tab-gap:10px;--safe:env(safe-area-inset-bottom,0px);--sb:0px;
+  --tab-h:64px;--tab-gap:10px;--safe:env(safe-area-inset-bottom,0px);--sb:0px;
   position:relative;width:100%;height:100%;overflow:hidden;background:var(--ux-page);isolation:isolate;
   font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Segoe UI",Roboto,sans-serif;
 }
@@ -44,10 +44,12 @@
 @keyframes app-page{from{opacity:0;transform:translateY(8px)}}
 /* 库里 #042 / #355 / #440 自带的样式没有处理「减少动效」（空状态插画会一直动）。
    元素文件按规则保持原样，这里在项目样式里兜底：系统要求减少动效时，画面里的动画和过渡一律即时完成 */
+/* #ifndef MP-WEIXIN */
 @media (prefers-reduced-motion:reduce){
   .page.is-on{animation:none}
   .app *,.app *::before,.app *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}
 }
+/* #endif */
 /* 滚动区：统一用 scroll-view，不显示滚动条 */
 .app .uni-scroll-view::-webkit-scrollbar,.app-scroll::-webkit-scrollbar{display:none}
 
@@ -147,12 +149,141 @@
 .cmp-add{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:none;color:var(--ux-ink-2);transition:opacity .2s}
 .cmp-add:active{color:var(--ux-ink)}
 .cmp-add svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+/* 快到 2000 字上限时的计数（平时不显示，免得输入条显得拥挤） */
+.cmp-cnt{flex:none;padding:0 6px;font-size:10px;font-weight:600;color:var(--ux-ink-3);pointer-events:none}
+/* 大图加载失败的提示 */
+.lb-errbox{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center}
+.lb-errbox text{color:rgba(255,255,255,.85);font-size:13px;font-weight:600}
+/* 演示记录的小标记（记录流里时间旁边、回忆页日卡上），让假内容和真实记录一眼可分 */
+.app-demo{font-size:9px;font-weight:700;color:var(--ux-ink-3);border:1px solid var(--ux-line);border-radius:6px;padding:1px 5px;line-height:1.4}
+/* 图标架构改成 display:contents 之后，AppIcon 的根元素没有盒子，
+   el-333/el-041 里「svg 宽高 100%」会顶满整个容器：垃圾桶 svg 把输入条挤到 4px 宽，输入框没法用；
+   tab 图标顶满整个 tab。这里给 svg 一个绝对尺寸（等于原来根元素上写的那个尺寸） */
+.u333-trash svg{width:28px;height:30px}
+
+/* ---------- 内置头像：铺在专属色圆底上的画布 ---------- */
+.app-av{position:relative}
+.app-av-face{position:absolute;left:6%;top:6%;right:6%;bottom:6%}
+.app-av-face svg{width:100%;height:100%;display:block}
+.us-av-face{position:absolute;left:7%;top:7%;right:7%;bottom:7%}
+.us-av-face svg{width:100%;height:100%;display:block}
+
+/* ---------- 头像选择行 + 大色板（引导页 u042 和我们页 us 共用视觉） ---------- */
+.u042-av{position:relative;display:flex;align-items:center;justify-content:center}
+.u042-av-face{position:absolute;left:6%;top:6%;right:6%;bottom:6%}
+.u042-av-face svg{width:100%;height:100%;display:block}
+.u042-av-tx{display:block;line-height:1;font-size:12px;font-weight:800;color:var(--ux-accent-ink)}
+.u042-avs,.us-avpick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.u042-ava,.us-avp{position:relative;width:44px;height:44px;border-radius:50%;background:var(--ux-surface-2);box-shadow:inset 0 0 0 1px var(--ux-line);display:flex;align-items:center;justify-content:center;transition:box-shadow .2s,background .2s}
+.u042-ava-tx,.us-avp-tx{display:block;line-height:1;font-size:15px;font-weight:800;color:var(--ux-ink-2)}
+.u042-ava-face,.us-avp-face{position:absolute;left:5%;top:5%;right:5%;bottom:5%}
+.u042-ava-face svg,.us-avp-face svg{width:100%;height:100%;display:block}
+.u042-ava.on,.us-avp.on{background:var(--ux-surface);box-shadow:inset 0 0 0 2px var(--ux-accent)}
+.u042-pal,.us-pal{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.u042-pali,.us-pali{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px var(--ux-line);transition:box-shadow .2s}
+.u042-pali-dot,.us-pali-dot{width:24px;height:24px;border-radius:50%}
+.u042-pali.on,.us-pali.on{box-shadow:inset 0 0 0 2px var(--ux-accent)}
+.u042-palname,.us-palname{display:block;margin:8px 0 0;font-size:11.5px;font-weight:650;color:var(--ux-ink-3)}
+/* 「我的资料」弹层里的小节标题 */
+.psf-h{display:block;margin:16px 0 8px;font-size:12.5px;font-weight:750;color:var(--ux-ink-2)}
+.us-pal + .us-palname{margin-bottom:2px}
+
+/* ---------- 登录 / 注册（登录优先的独立整页） ---------- */
+/* 背景铺两团很淡的品牌色光，左右各一，呼应「两个人」 */
+.login{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 26px;z-index:60;
+  background:
+    radial-gradient(circle at 18% 10%, rgba(184,82,63,.12), transparent 42%),
+    radial-gradient(circle at 84% 16%, rgba(79,143,121,.12), transparent 40%),
+    var(--ux-page)}
+.login-brand{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:28px}
+/* 品牌标：猫猫兔兔两个圆挨在一起，交叠处一枚小爱心 */
+.login-pair{position:relative;width:104px;height:60px;margin-bottom:6px}
+.login-pa{position:absolute;top:0;width:56px;height:56px;border-radius:50%;border:3px solid var(--ux-page);display:flex;align-items:center;justify-content:center}
+.login-pa.pa-l{left:0}
+.login-pa.pa-r{right:0}
+.login-pa-face{position:absolute;left:7%;top:7%;right:7%;bottom:7%}
+.login-pa-face svg{width:100%;height:100%;display:block}
+.login-heart{position:absolute;left:50%;top:38%;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:var(--ux-page);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px -3px rgba(0,0,0,.35)}
+.login-heart svg{width:16px;height:16px;display:block}
+.login-name{font-size:24px;font-weight:800;color:var(--ux-ink);letter-spacing:.1em}
+.login-slogan{font-size:12px;font-weight:650;color:var(--ux-ink-3)}
+.login-card{width:100%;max-width:330px;display:flex;flex-direction:column;gap:10px}
+/* 登录/注册切换：滑块式分段（和回忆页筛选胶囊一个手感） */
+.login-seg{position:relative;display:flex;height:42px;border-radius:999px;background:var(--ux-surface);box-shadow:inset 0 0 0 1px var(--ux-line);overflow:hidden;margin-bottom:4px}
+.login-thumb{position:absolute;left:4px;top:4px;width:calc(50% - 4px);height:calc(100% - 8px);border-radius:999px;background:var(--ux-ink);transition:transform .35s var(--ux-spring)}
+.login-thumb.r{transform:translateX(100%)}
+.login-seg-i{position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:750;color:var(--ux-ink-2);transition:color .25s}
+.login-seg-i.on{color:var(--ux-page)}
+/* 输入框：外壳负责圆角和聚焦光环，input 透明铺满 */
+.login-fld{height:46px;border-radius:14px;background:var(--ux-surface);box-shadow:inset 0 0 0 1px var(--ux-line);transition:box-shadow .2s}
+.login-fld:focus-within{box-shadow:none}
+.login-in{width:100%;height:46px;padding:0 14px;background:none;font-size:13.5px;color:var(--ux-ink)}
+.login-go{height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:var(--ux-grad,#B8523F);box-shadow:0 10px 22px -10px rgba(184,82,63,.7);color:#fff;font-size:14.5px;font-weight:800;letter-spacing:.05em;transition:transform .2s var(--ux-spring)}
+.login-go:active{transform:scale(.97)}
+.login-tip{font-size:11px;font-weight:600;color:var(--ux-ink-3);text-align:center;line-height:1.6}
+.login-err{font-size:11.5px;font-weight:700;color:var(--ux-danger,#D14545);text-align:center;line-height:1.5}
+/* 启动时核对登录态的一瞬 */
+.boot{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;background:var(--ux-page);z-index:60}
+.boot-t{font-size:18px;font-weight:800;letter-spacing:.14em;color:var(--ux-ink-3)}
+
+/* ---------- 备份与恢复弹层 ---------- */
+/* 备份与恢复：两个操作各装一张卡（surface-2 圆角卡，和配对页的邀请码卡同款） */
+.bk{display:flex;flex-direction:column;gap:12px}
+.bk-box{display:flex;flex-direction:column;padding:16px 14px;border-radius:18px;background:var(--ux-surface-2)}
+.bk-bt{display:block;margin-bottom:6px;font-size:13px;font-weight:800;color:var(--ux-ink)}
+.bk-p{display:block;margin-bottom:10px;font-size:11px;font-weight:600;color:var(--ux-ink-3);line-height:1.6}
+.bk-gen{height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--ux-grad,#B8523F);box-shadow:0 8px 18px -10px rgba(184,82,63,.7);color:#fff;font-size:14px;font-weight:800;letter-spacing:.05em;transition:transform .2s var(--ux-spring)}
+.bk-gen:active{transform:scale(.97)}
+.bk-link{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--ux-page);box-shadow:inset 0 0 0 1px var(--ux-line);word-break:break-all}
+.bk-link-t{display:block;font-size:12px;font-weight:700;color:var(--ux-ink);line-height:1.6;user-select:text;-webkit-user-select:text}
+.bk-copy{margin-top:8px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--ux-surface);box-shadow:inset 0 0 0 1px var(--ux-line-2);color:var(--ux-ink);font-size:13px;font-weight:750}
+.bk-warn{display:block;margin-top:8px;font-size:10.5px;font-weight:600;color:var(--ux-ink-3);line-height:1.6}
+.bk-fld{height:46px;border-radius:14px;background:var(--ux-surface);box-shadow:inset 0 0 0 1px var(--ux-line);transition:box-shadow .2s}
+.bk-fld:focus-within{box-shadow:none}
+.bk-fld-in{width:100%;height:46px;padding:0 14px;background:none;font-size:13px;color:var(--ux-ink)}
+.bk-restore{margin-top:10px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--ux-accent);box-shadow:0 8px 18px -10px rgba(184,82,63,.7);color:#fff;font-size:14px;font-weight:800;letter-spacing:.05em;transition:transform .2s var(--ux-spring)}
+.bk-restore:active{transform:scale(.97)}
+
+/* ---------- 今日待办卡 ---------- */
+.todo{margin:10px 12px 0;padding:12px 14px;border-radius:18px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line)}
+.todo-hd{display:flex;align-items:center;gap:8px;cursor:pointer}
+.todo-t{font-size:13px;font-weight:800;color:var(--ux-ink)}
+.todo-n{font-size:11px;font-weight:750;color:var(--ux-ink-3);font-variant-numeric:tabular-nums}
+.todo-arrow{margin-left:auto;width:22px;height:22px;display:flex;align-items:center;justify-content:center;color:var(--ux-ink-3);transition:transform .3s var(--ux-spring)}
+.todo-arrow.up{transform:rotate(180deg)}
+.todo-arrow svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.todo-bd{margin-top:10px}
+.todo-li{display:flex;align-items:center;gap:9px;padding:5px 0}
+.todo-ck{flex:none;width:19px;height:19px;border-radius:7px;background:var(--ux-page);box-shadow:inset 0 0 0 1.5px var(--ux-line-2);display:flex;align-items:center;justify-content:center;transition:background-color .2s,box-shadow .2s}
+.todo-ck.on{background:var(--ux-accent);box-shadow:none;color:#fff}
+.todo-ck.ro{opacity:.75}
+.todo-ck-dot svg{width:12px;height:12px;display:block}
+.todo-tx{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--ux-ink);line-height:1.5;word-break:break-all}
+.todo-tx.done{color:var(--ux-ink-3);text-decoration:line-through}
+.todo-x{flex:none;width:24px;height:24px;display:flex;align-items:center;justify-content:center;color:var(--ux-ink-3)}
+.todo-empty{padding:4px 0;font-size:11.5px;font-weight:600;color:var(--ux-ink-3)}
+.todo-add{margin-top:4px;height:38px;border-radius:12px;background:var(--ux-page);box-shadow:inset 0 0 0 1px var(--ux-line);display:flex;align-items:center;padding-right:4px}
+.todo-add-in{flex:1;height:38px;padding:0 12px;background:none;font-size:12.5px;color:var(--ux-ink)}
+.todo-add-btn{flex:none;height:30px;padding:0 12px;border-radius:9px;background:var(--ux-accent);display:flex;align-items:center;justify-content:center}
+.todo-add-btn text{font-size:12px;font-weight:750;color:#fff}
+.todo-warn{display:block;margin-top:6px;font-size:10.5px;font-weight:600;color:var(--ux-ink-3)}
+.todo-them-h{margin:12px 0 2px;font-size:11px;font-weight:750;color:var(--ux-ink-3);display:flex}
+.todo-them-h text{display:block}
+
+/* ---------- 清空全部记录的危险确认 ---------- */
+.clr{display:flex;flex-direction:column;padding:2px 0}
+.clr-t{display:block;margin-bottom:10px;font-size:12.5px;font-weight:650;color:var(--ux-ink);line-height:1.7}
+.clr-cancel{height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--ux-surface);box-shadow:inset 0 0 0 1px var(--ux-line-2);margin-top:6px}
+.clr-cancel text{font-size:14px;font-weight:750;color:var(--ux-ink-2)}
+.clr-danger{height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#D14545;margin-top:10px;transition:transform .2s var(--ux-spring)}
+.clr-danger:active{transform:scale(.97)}
+.clr-danger text{font-size:14px;font-weight:800;color:#fff;letter-spacing:.05em}
 /* 胶囊就是 #333 的输入条：输入框本身不再有底色，聚焦时高亮整个胶囊 */
 .cmp .u078-in{background:transparent;padding:0 2px;box-shadow:none;height:46px;font-size:14.5px;line-height:46px}
 .cmp .u078-in .uni-input-input{font-size:14.5px;line-height:46px;color:var(--ux-ink);caret-color:var(--ux-accent)}
 .cmp .u078-in .uni-input-placeholder{font-size:14.5px;line-height:46px;color:var(--ux-ink-3)}
 .cmp .u078-bar{box-shadow:0 0 0 1px var(--ux-line);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.cmp .u078-bar.is-focus{box-shadow:inset 0 0 0 1.5px var(--ux-accent)}
+.cmp .u078-bar.is-focus{box-shadow:none}
 /* 合并适配：#078 的按钮空闲时是浅色、有内容时变主题色；#333 的按钮空闲时就是主题色。
    合并后以 #078 为准，只在录音时用 #333 的红色。 */
 .u078.cmp:not(.is-rec) .u078-send:not(.go){background:var(--ux-surface);color:var(--ux-ink-2)}
@@ -181,8 +312,17 @@
 .app-save .u355-tx{margin-left:6px;font-size:11.5px;font-weight:750;color:var(--ux-ink-2);white-space:nowrap}
 
 /* ---------- 底部导航（#041） ---------- */
+/* el-041 原始的 84px bar 在手机上太厚：降到 64px，圆钮等比缩小。
+   el-041 里 bub/shadow/tabs 的几何都写死了 84px，这里按 --tab-h 重算一遍 */
 .tabbar{position:absolute;left:var(--tab-gap);right:var(--tab-gap);bottom:calc(var(--tab-gap) + var(--safe));z-index:30;height:var(--tab-h)}
 .tabbar .u041{width:100%;height:var(--tab-h)}
+.tabbar .u041-bar,.tabbar .u041-shadow,.tabbar .u041-tabs{height:var(--tab-h);border-radius:24px}
+.tabbar .u041-bar{-webkit-mask:radial-gradient(circle 38px at var(--x) -4px,transparent 96%,#000 100%);mask:radial-gradient(circle 38px at var(--x) -4px,transparent 96%,#000 100%)}
+.tabbar .u041-bub{top:calc(100% - var(--tab-h) - 33px);width:56px;height:56px;margin-left:-28px}
+.tabbar .u041-ic{top:17px}
+.tabbar .u041-lab{bottom:8px}
+.tabbar .u041-tab[aria-selected="true"] .u041-ic{transform:translateY(-36px)}
+.tabbar .u041-bd{top:12px}
 /* 颜色适配：光晕跟随主题色 */
 .tabbar .u041-bub{box-shadow:0 14px 26px -12px rgba(201,98,74,.7)}
 /* 原元素用脚本算出每个标签的中心点，再让圆钮和缺口跟着弹过去。uni-app 的页面逻辑层拿不到元素位置，
@@ -193,12 +333,16 @@
 /* 未选中的标签改用次级文字色：原元素用的第三级色在导航栏底色上只有约 3:1，图标偏淡 */
 .tabbar .u041-tab{color:var(--ux-ink-2);text-align:center}
 
-/* ---------- 轻提示（#435） ---------- */
-.toasts{position:absolute;left:0;right:0;bottom:calc(var(--tab-h) + var(--tab-gap) + 12px + var(--safe));z-index:80;height:90px;pointer-events:none}
-.app[data-page="today"] .toasts{bottom:auto;top:calc(124px + var(--sb))}
+/* ---------- 轻提示（#435） ----------
+   统一改到顶部的小横幅：深色半透明胶囊、白字、隐藏图标/关闭/进度条，
+   不遮挡底部正在操作的输入条/按钮/弹层内容；按住整排可展开历史，左右滑可删 */
+.toasts{position:absolute;left:0;right:0;top:calc(10px + var(--sb));bottom:auto;z-index:80;height:60px;pointer-events:none}
 .toasts .u435{width:100%;height:100%}
 .toasts .u435-rg{left:14px;right:14px;bottom:0}
-.toasts .u435-t{pointer-events:auto}
+.toasts .u435-t{pointer-events:auto;height:38px;border-radius:999px;background:rgba(32,21,15,.9);background:light-dark(rgba(32,21,15,.88),rgba(16,12,9,.92));box-shadow:0 6px 16px -10px rgba(0,0,0,.5);gap:8px;padding:0 14px}
+.toasts .u435-tx .u435-b{font-size:12px;font-weight:650;color:#fff;letter-spacing:.01em}
+.toasts .u435-ic,.toasts .u435-x,.toasts .u435-pb{display:none}
+.toasts .u435-un{height:24px;padding:0 8px;border-radius:999px;background:none;border:1px solid rgba(255,255,255,.45);color:#fff;font-size:11.5px}
 /* 元素样式里按标签写的部分，换成按类名（数值不变） */
 .u435-tx .u435-b{grid-area:1/1;font-size:13.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .25s var(--ux-ease),transform .35s var(--ux-ease),filter .25s var(--ux-ease)}
 .u435-tx .u435-b+.u435-b{opacity:0;transform:translateY(7px);filter:blur(3px)}
@@ -239,6 +383,7 @@
 .sheet{position:absolute;inset:0;pointer-events:auto;display:flex;flex-direction:column;justify-content:flex-end;z-index:40}
 .sheet-scrim{position:absolute;inset:0;background:rgba(32,21,15,.46);opacity:0;transition:opacity .35s var(--ux-ease)}
 .sheet-box{position:relative;background:var(--ux-surface);border-radius:28px 28px 0 0;padding:10px 14px calc(22px + var(--safe));
+  max-height:calc(100% - 40px);overflow-y:auto;-webkit-overflow-scrolling:touch;
   transform:translateY(100%);transition:transform .5s cubic-bezier(.2,.8,.2,1);box-shadow:0 -1px 0 var(--ux-line)}
 .sheet.is-in .sheet-scrim{opacity:1}
 .sheet.is-in .sheet-box{transform:none}
@@ -308,7 +453,7 @@
 .app-search .app-search-in{flex:1;min-width:0;height:42px;font-size:14px}
 .app-search .uni-input-input{font-size:14px;color:var(--ux-ink)}
 .app-search .uni-input-placeholder{font-size:14px;color:var(--ux-ink-3)}
-.app-search.is-focus{box-shadow:inset 0 0 0 1.5px var(--ux-accent),0 0 0 1px var(--ux-accent)}
+.app-search.is-focus{box-shadow:none}
 .app-cal{flex:none;width:42px;height:42px;border-radius:21px;display:flex;align-items:center;justify-content:center;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line);color:var(--ux-ink-2);transition:transform .3s var(--ux-spring),color .2s}
 .app-cal:active{transform:scale(.92);color:var(--ux-ink)}
 .app-cal .app-ic{width:18px;height:18px}
@@ -374,7 +519,7 @@
 @media (prefers-reduced-motion:reduce){.app-fold,.app-month{transition:none}}
 .dt-edit{padding:12px 4px 2px}
 .app-field{display:flex;align-items:center;height:46px;margin-bottom:8px;padding:0 14px;border-radius:14px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line)}
-.app-field.is-focus{box-shadow:inset 0 0 0 1.5px var(--ux-accent)}
+.app-field.is-focus{box-shadow:none}
 .app-field .app-field-in{flex:1;min-width:0;height:46px;font-size:14px;font-weight:600}
 .app-field .uni-input-input{font-size:14px;font-weight:600;color:var(--ux-ink)}
 .app-row{display:flex;gap:8px}
@@ -401,7 +546,45 @@
 .us-wrap .uni-scroll-view-content{padding:0}
 .us-hd .us-h1{margin:0 4px;font-size:26px;font-weight:800;letter-spacing:-.03em}
 .us-hd .us-sub{margin:4px 4px 0;font-size:12.5px;font-weight:600;color:var(--ux-ink-3)}
-.us-pair{display:flex;align-items:center;gap:12px;margin-top:18px;padding:16px 14px;border-radius:22px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line)}
+/* 我们页顶部：自己和对方分开展示；点自己的头像进「我的资料」弹层 */
+.us-pair{display:flex;gap:10px;margin-top:18px}
+.us-person{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px 14px;border-radius:22px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line)}
+.us-person:active{background:var(--ux-surface-2)}
+.us-big{position:relative;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:var(--ux-accent-ink);transition:background .4s}
+/* 没配对时的空位：虚线圆 + 加号 */
+.us-big.is-empty{background:none;border:1.5px dashed var(--ux-line-2);color:var(--ux-ink-3)}
+.us-plus{width:26px;height:26px;color:var(--ux-ink-3)}
+.us-big-face{position:absolute;left:7%;top:7%;right:7%;bottom:7%}
+.us-big-face svg{width:100%;height:100%;display:block}
+.us-big text{display:block;line-height:1}
+.us-pn{font-size:15px;font-weight:800;color:var(--ux-ink)}
+.us-pt{font-size:10.5px;font-weight:650;color:var(--ux-ink-3)}
+.us-metaline{display:block;margin-top:10px;text-align:center;font-size:12px;font-weight:650;color:var(--ux-ink-2)}
+/* 关系修改待确认的横幅 */
+.us-pending{display:flex;align-items:center;gap:10px;margin-top:10px;padding:12px 14px;border-radius:18px;background:var(--ux-surface);box-shadow:inset 0 0 0 1.5px var(--ux-accent)}
+.us-pending-t{flex:1;font-size:12.5px;font-weight:700;color:var(--ux-ink);line-height:1.5}
+.us-pending-btns{display:flex;gap:6px;flex:none}
+.us-pending-btn{padding:7px 12px;border-radius:999px;font-size:12px;min-height:0}
+/* 关系 chip 的三态：当前（实底）、我提的待同意（描边+小标）、TA 提议待处理（整体锁住变淡） */
+.us-chip.is-pending{box-shadow:inset 0 0 0 1.5px var(--ux-accent);color:var(--ux-accent)}
+.us-chip.is-locked{opacity:.55}
+.us-chip-tag{font-size:9px;font-weight:750;color:var(--ux-accent);border:1px solid var(--ux-accent);border-radius:6px;padding:1px 4px;line-height:1.3}
+/* 我的资料弹层里的小节标题 */
+.psf-h{display:block;margin:16px 0 8px;font-size:12.5px;font-weight:750;color:var(--ux-ink-2)}
+.us-pal + .us-palname{margin-bottom:2px}
+/* TA 的资料名片 */
+.psf-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0 2px}
+.psf-av{position:relative;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:var(--ux-accent-ink)}
+.psf-av-face{position:absolute;left:7%;top:7%;right:7%;bottom:7%}
+.psf-av-face svg{width:100%;height:100%;display:block}
+.psf-av-tx{display:block;line-height:1}
+.psf-name{font-size:16px;font-weight:800;color:var(--ux-ink)}
+.psf-meta{display:flex;align-items:center;gap:6px}
+.psf-meta-t{font-size:11.5px;font-weight:650;color:var(--ux-ink-2)}
+.psf-facts{display:flex;flex-direction:column;gap:4px;align-items:center;margin-top:12px}
+.psf-line{font-size:12px;font-weight:650;color:var(--ux-ink-2)}
+/* 我的资料弹层里的提示行 */
+.psf-hint{display:block;margin-top:8px;font-size:11px;font-weight:600;color:var(--ux-ink-3);line-height:1.6}
 .us-avs{position:relative;width:76px;height:56px;flex:none}
 .us-av{position:absolute;top:0;width:56px;height:56px;border-radius:50%;border:3px solid var(--ux-surface);background:linear-gradient(135deg,var(--a),var(--b));display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:800;transition:background .4s}
 .us-av.l{left:0;--a:var(--me);--b:var(--me-soft)}
@@ -468,12 +651,14 @@
 /* ---------- 深色模式切换（#219）：圆形展开用视图过渡实现，数值沿用原元素 ---------- */
 .app-tg{display:inline-flex}
 .u219-tg{view-transition-name:app-toggle}
+/* #ifndef MP-WEIXIN */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-new(root){animation:app-circle .7s cubic-bezier(.65,0,.35,1)}
 @keyframes app-circle{from{clip-path:circle(0px at var(--vt-x,50%) var(--vt-y,50%))}to{clip-path:circle(var(--vt-r,140vmax) at var(--vt-x,50%) var(--vt-y,50%))}}
 ::view-transition-old(app-toggle){animation:none;opacity:0}
 ::view-transition-new(app-toggle){animation:app-spin-to-dark .6s cubic-bezier(.3,1.4,.5,1)}
 [data-vt-dir="light"] ::view-transition-new(app-toggle){animation-name:app-spin-to-light}
+/* #endif */
 @keyframes app-spin-to-dark{from{transform:rotate(90deg)}to{transform:none}}
 @keyframes app-spin-to-light{from{transform:rotate(-90deg)}to{transform:none}}
 /* 原元素用 light-dark() 区分太阳和月亮，图标会跟着系统的配色方案翻转；这里只看当前是不是深色模式 */
@@ -495,6 +680,7 @@
 .u380-ty{display:block}
 
 /* ---------- 不支持较新样式写法的旧浏览器：把元素和页面样式里的 color-mix 换成等价的 rgba ---------- */
+/* #ifndef MP-WEIXIN */
 @supports not (color:color-mix(in srgb,red 50%,transparent)){
   .u431-c{background:var(--ux-surface)}
   .u271-tg{background:rgba(184,82,63,.14);background:color-mix(in srgb,var(--c) 14%,transparent)}
@@ -507,6 +693,7 @@
   .u333-trash .bd{fill:rgba(209,69,69,.12)}
   .u333-bl{box-shadow:0 4px 10px -3px rgba(209,69,69,.6)}
 }
+/* #endif */
 
 /* ---------- 补充：换成 view / text 之后要补的排版，以及剩余的几处按类名补的元素规则 ---------- */
 /* uni-app 的 text 默认是行内元素；设计稿里这些位置原来是块级的标签 */
@@ -558,9 +745,16 @@
 .acc-srv{margin-top:18px;padding-top:10px;border-top:1px solid var(--ux-line)}
 .acc-srv-t{margin-bottom:8px;font-size:11px;font-weight:650;color:var(--ux-ink-3)}
 .pair-code-box{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 12px;border-radius:18px;background:var(--ux-surface-2);text-align:center}
+/* 生成邀请码：主按钮。容器是竖排居中，app-btn 的 flex:1 在这里会塌成文字宽，
+   所以单独给整宽的渐变主按钮样式 */
+.pair-gen{width:100%;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:var(--ux-grad,#B8523F);box-shadow:0 10px 22px -10px rgba(184,82,63,.7);color:#fff;font-size:14.5px;font-weight:800;letter-spacing:.05em;transition:transform .2s var(--ux-spring)}
+.pair-gen:active{transform:scale(.97)}
+.pair-gen.is-busy{opacity:.5;pointer-events:none}
+/* 复制邀请码的次级按钮也拉通整宽 */
+.pair-code-box .app-btn{align-self:stretch}
 .pair-code{font-size:44px;font-weight:900;letter-spacing:.16em;font-variant-numeric:tabular-nums}
 .pair-s{font-size:12px;font-weight:600;line-height:1.5;color:var(--ux-ink-3)}
-.pair-copy{width:64%}
+.pair-copy{width:100%}
 .pair-qr{width:168px;height:168px;padding:8px;border-radius:14px;background:#FFFDF9;box-shadow:0 0 0 1px var(--ux-line)}
 .pair-qr svg{display:block;width:100%;height:100%}
 .pair-or{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:11px;font-weight:700;color:var(--ux-ink-3)}
@@ -574,23 +768,79 @@
 
 /* ---------- 微信小程序端的图标尺寸和补丁 ---------- */
 /* #ifndef MP-WEIXIN */
-.app-ico{display:contents}
+/* 图标根元素必须有盒子：之前改成 display:contents 后，所有写在根类上的尺寸/定位
+   （.app-ic 18px、.u041-ic 绝对定位、.u333-trash 28px……）全部失效，
+   svg 落到 300×150 默认值，图标全成巨无霸。恢复盒子 + 居中。
+   18px 兜底用 :where() 写成零特异性——任何地方给根类写过的尺寸都能赢过它 */
+.app-ico{display:inline-flex;align-items:center;justify-content:center;flex:none}
+:where(.app-ico){width:18px;height:18px}
 /* #endif */
 /* #ifdef MP-WEIXIN */
-.app-ico{display:block}
-.u041-ic .mp-ico,.u042-dot .mp-ico{width:100%;height:100%}
-.u042-dot{position:relative}
-.u042-dot .mp-ico{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px}
-.u042-big .mp-ico{width:34px;height:34px}
+/* 状态栏高度保底：行内 --sb 若因平台差异没生效，至少让出 25px（真机由 getWindowInfo 覆盖） */
+.app{--sb:25px}
+/* 图标体系：包壳(view.app-ico)负责盒子与定位，image.mp-ico 在里面 flex 居中。
+   盒子默认 18px；有上下文盒子规则的用复合选择器恢复 H5 尺寸（同特异性会被本块按顺序压掉）。
+   mp-ico 默认 18px（= H5 svg 默认），svg 有明确尺寸的上下文逐个写明。 */
+.app-ico{display:flex;align-items:center;justify-content:center;width:18px;height:18px;flex:none}
+.app-ico .mp-ico{display:block;width:18px;height:18px}
+.cmp-add.app-ico{width:30px;height:30px}
+.cmp-add .mp-ico{width:18px;height:18px}
+.cmp-pick-x.app-ico{width:20px;height:20px}
+.cmp-pick-x .mp-ico{width:10px;height:10px}
+.sheet-x.app-ico{width:32px;height:32px}
+.sheet-x .mp-ico{width:12px;height:12px}
+.todo-x.app-ico{width:24px;height:24px}
+.us-plus.app-ico{width:26px;height:26px}
+.u041-ic.app-ico{width:26px;height:26px}
+.u041-ic .mp-ico{width:100%;height:100%}
+.u061-x.app-ico{width:42px;height:42px}
 .u061-x .mp-ico{width:18px;height:18px}
-.u078-rep .mp-ico,.u078-rb .mp-ico{width:14px;height:14px}
-.u078-rx .mp-ico,.u435-x .mp-ico{width:12px;height:12px}
-.u078-send .mp-ico,.u333-mic .mp-ico{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px}
-.u333-trash .mp-ico,.u350-lk .mp-ico,.u041-ic .mp-ico{width:100%;height:100%}
-.u235-go .mp-ico,.u235-s2 .mp-ico,.u440-go .mp-ico{width:12px;height:12px}
-.u435-ic .mp-ico{width:13px;height:13px}
-.u431-nav .mp-ico{width:16px;height:16px}
-.lb-art-mp{position:absolute;left:0;top:0;right:0;bottom:0}
+.u078-rb.app-ico{width:28px;height:28px}
+.u078-rb .mp-ico{width:14px;height:14px}
+.u078-rep.app-ico{width:26px;height:26px}
+.u078-rep .mp-ico{width:14px;height:14px}
+.u078-rx.app-ico{width:26px;height:26px}
+.u078-rx .mp-ico{width:12px;height:12px}
+.u333-trash.app-ico{width:28px;height:30px}
+.u333-trash .mp-ico{width:28px;height:28px}
+.u435-x.app-ico{width:26px;height:26px}
+.u435-x .mp-ico{width:12px;height:12px}
+.u042-dot{position:relative}
+.u042-dot.app-ico{width:34px;height:34px}
+.u042-dot .mp-ico{width:16px;height:16px}
+.u042-big.app-ico{width:76px;height:76px}
+.u042-big .mp-ico{width:34px;height:34px}
+.u440-go .mp-ico{width:14px;height:14px}
+.sv.app-ico{width:16px;height:16px}
+.sv .mp-ico{width:16px;height:16px}
 .u380-emoji{font-size:64px;line-height:110px;text-align:center}
 .u380-slider{margin:16px 14px 6px}
+.lb-art-mp{position:absolute;left:0;top:0;right:0;bottom:0}
 /* #endif */
+
+/* 今日页聊天流：新消息浮标（在上面看历史时来新消息，一键跳底） */
+.stream-wrap{position:relative;flex:1 1 0;height:0;min-height:0;display:flex;flex-direction:column}
+.stream-wrap .app-stream{flex:1 1 0;height:0;min-height:0}
+.stream-jump{position:absolute;right:14px;bottom:12px;z-index:5;height:34px;padding:0 14px;border-radius:999px;
+  display:flex;align-items:center;background:var(--ux-accent);color:#fff;cursor:pointer;
+  box-shadow:0 6px 18px rgba(32,21,15,.28);animation:app-jump-in .25s var(--ux-ease, ease) both}
+.stream-jump:active{transform:scale(.94)}
+.stream-jump-t{font-size:12px;font-weight:700;color:#fff;letter-spacing:.02em}
+@keyframes app-jump-in{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
+
+/* 单屏引导卡（旧多步 #042 已退役；ob 容器样式沿用上面 613 行那组） */
+.ob-card{width:100%;max-width:520px;margin:auto;background:var(--ux-surface);border-radius:22px;padding:26px 20px 20px;
+  box-shadow:0 18px 50px rgba(32,21,15,.16);max-height:100%;overflow-y:auto}
+.ob-brand{width:54px;height:54px;margin:0 auto 12px;border-radius:50%;background:var(--ux-accent);
+  display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.ob-brand svg{width:28px;height:28px;display:block}
+.ob-h{display:block;text-align:center;font-size:19px;font-weight:800;color:var(--ux-ink)}
+.ob-p{display:block;text-align:center;font-size:12.5px;color:var(--ux-ink-3);margin-top:5px}
+.ob-fld{margin-top:16px}
+.ob-h2{display:block;font-size:13px;font-weight:800;color:var(--ux-ink);margin:18px 2px 0}
+.ob-go{margin-top:20px;height:48px;border-radius:999px;background:var(--ux-grad, var(--ux-accent));
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 8px 22px rgba(217,79,67,.32);user-select:none;-webkit-user-select:none}
+.ob-go:active{transform:scale(.98)}
+.ob-go text{font-size:15px;font-weight:800;color:#fff;letter-spacing:.08em}
+.ob-note{display:block;text-align:center;font-size:11px;color:var(--ux-ink-3);margin-top:12px;line-height:1.6}

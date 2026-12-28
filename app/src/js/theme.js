@@ -8,11 +8,21 @@ export const theme = reactive({
   dark: false,    // 当前实际显示的是不是深色
 })
 
-/* 专属色：[名称, 浅色主题下, 深色主题下] */
+/* 专属色：[名称, 浅色主题下, 深色主题下]。
+   所有人都从同一个 16 色板里选，云端只同步序号——两个人看到的对方颜色和自己选的完全一致。
+   自己挑的时候亮出全部 16 色；前 4 个是老版本就有的，顺序和颜色都不能动（老数据按下标取色）。 */
 export const COLORS = {
-  me: [['陶土', '#B8523F', '#F2A58A'], ['柿子', '#C26A22', '#F5B56A'], ['莓果', '#B03F72', '#F49AC0'], ['黛蓝', '#4E5F9C', '#A9B6F2']],
-  them: [['鼠尾草', '#4F8F79', '#8FD0B8'], ['海雾', '#3A78AD', '#8FC2F2'], ['紫藤', '#7359AA', '#C3B0F0'], ['芥末', '#9C7A1F', '#E6C56A']]
+  me: [
+    ['陶土', '#B8523F', '#F2A58A'], ['柿子', '#C26A22', '#F5B56A'], ['莓果', '#B03F72', '#F49AC0'], ['黛蓝', '#4E5F9C', '#A9B6F2'],
+    ['焦糖', '#8A613A', '#D6B98A'], ['樱粉', '#CE6E93', '#F6BFD3'], ['蜜金', '#B98A2F', '#EAC874'], ['酒红', '#8C3A4A', '#D492A5']
+  ],
+  them: [
+    ['鼠尾草', '#4F8F79', '#8FD0B8'], ['海雾', '#3A78AD', '#8FC2F2'], ['紫藤', '#7359AA', '#C3B0F0'], ['芥末', '#9C7A1F', '#E6C56A'],
+    ['青瓷', '#3E8A8C', '#93D6D2'], ['雾蓝', '#5C7A99', '#A9C2D6'], ['苔石', '#6B7D6B', '#B3C4B3'], ['桑葚', '#7A3B62', '#CE9ABB']
+  ]
 }
+/* 统一色板：同步和渲染对方颜色都用它，序号即全局下标（me 0-7、them 8-15） */
+export const ALL_COLORS = COLORS.me.concat(COLORS.them)
 export const MY_COLORS = COLORS.me.map(function (c) { return c[0] })
 export const THEIR_COLORS = COLORS.them.map(function (c) { return c[0] })
 export const RELATIONS = ['大学室友', '挚友', '搭子', '家人', '情侣', '同事']

@@ -11,7 +11,7 @@
         <view class="u041-li" v-for="(t, i) in tabs" :key="t.label" role="none">
           <view class="u041-tab" role="tab" :aria-selected="i === cur ? 'true' : 'false'" @tap="pick(i)">
             <AppIcon class="u041-ic" :name="t.icon" :color="i === cur ? 'ink' : 'inkLight'" />
-            <view v-if="t.label === '今日' && dot && cur !== 0" class="app-badge" aria-hidden="true"></view>
+            <view v-if="(t.label === '今日' && dot && cur !== 0) || (t.label === '我们' && usDot && cur !== 2)" class="app-badge" aria-hidden="true"></view>
             <text class="u041-lab">{{ t.label }}</text>
           </view>
         </view>
@@ -34,7 +34,8 @@ export default {
   components: { AppIcon },
   props: {
     cur: { type: Number, default: 0 },
-    dot: Boolean          // 今日页签上的新消息小红点
+    dot: Boolean,         // 今日页签上的新消息小红点
+    usDot: Boolean        // 我们页签上的待办红点（比如 TA 发来的关系修改待确认）
   },
   emits: ['change'],
   data() {

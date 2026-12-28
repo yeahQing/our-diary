@@ -41,7 +41,7 @@ import AppIcon from './AppIcon.vue'
 import { S, liveToasts, dismiss, undoToast } from '../js/store.js'
 import { T_OK, T_BK, X24 } from '../js/icons.js'
 
-const H = 56, GAP = 8, MAX = 3
+const H = 38, GAP = 6, MAX = 3
 
 export default {
   name: 'Toasts',
@@ -86,9 +86,9 @@ export default {
       if (!st) return {}
       const o = {}
       for (const k in st) o[k] = st[k]
-      if (t.pre) { o['--y'] = '84px'; o['--s'] = '.9'; o['--o'] = 0 }
+      if (t.pre) { o['--y'] = '-60px'; o['--s'] = '.9'; o['--o'] = 0 }
       else if (t.out === 'fade') {
-        o['--y'] = 'calc(' + st['--y'] + ' + 14px)'
+        o['--y'] = 'calc(' + st['--y'] + ' - 14px)'
         o['--s'] = (parseFloat(st['--s']) * 0.94).toFixed(3)
         o['--o'] = 0
       } else if (t.out === 'swipe') {

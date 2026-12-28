@@ -1,0 +1,15 @@
+[{
+  "IndexName": "token_unique",
+  "MgoKeySchema": {
+    "MgoIndexKeys": [{ "Name": "token", "Direction": "1" }],
+    "MgoIsUnique": true,
+    "MgoIsSparse": false
+  }
+}, {
+  "IndexName": "uid",
+  "MgoKeySchema": {
+    "MgoIndexKeys": [{ "Name": "uid", "Direction": "1" }],
+    "MgoIsUnique": false,
+    "MgoIsSparse": false
+  }
+}]

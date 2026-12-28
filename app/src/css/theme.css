@@ -6,23 +6,34 @@
    深色由 .app[data-theme="dark"] 决定（是不是深色由逻辑层算好后写上去）。
    配色是「温暖治愈」品牌主题的值（和设计稿的 theme.css 一致），Lucian 原始值作为兜底写在前面。 */
 
+/* #ifdef MP-WEIXIN */
+.ux,.ux view,.ux text,.ux image,.ux button,.ux input,.ux textarea,.ux scroll-view,.ux swiper,.ux swiper-item,.ux navigator,.ux picker,.ux form,.ux label,.ux checkbox,.ux radio,.ux slider,.ux progress,.ux canvas,.ux video,.ux cover-view,.ux cover-image,.ux rich-text{box-sizing:border-box}
+/* #endif */
+/* #ifndef MP-WEIXIN */
 .ux,.ux *,.ux *::before,.ux *::after{box-sizing:border-box}
+/* #endif */
 .ux{
   font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI",Roboto,"Noto Sans KR",sans-serif;
   color:var(--ux-ink);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;
   -webkit-tap-highlight-color:transparent;
   word-break:keep-all;overflow-wrap:break-word;
 }
+/* #ifndef MP-WEIXIN */
 :where(.ux) :is(button,input,textarea,select){font:inherit;color:inherit}
 :where(.ux) button{cursor:pointer}
 .ux :focus-visible{outline:2px solid var(--ux-accent);outline-offset:3px}
+/* 文本输入框点进去不要焦点环（Chrome 上点输入框也算 focus-visible，会出现很明显的框） */
+.ux uni-input:focus-visible,.ux uni-textarea:focus-visible,.ux .uni-input-input:focus-visible,.ux .uni-textarea-textarea:focus-visible,.ux input:focus-visible,.ux textarea:focus-visible,.ux [contenteditable]:focus-visible{outline:none}
+/* #endif */
 .ux [hidden]{display:none!important}
+/* #ifndef MP-WEIXIN */
 @media (prefers-reduced-motion:reduce){
   .ux,.ux *,.ux *::before,.ux *::after{
     animation-duration:.001ms!important;animation-iteration-count:1!important;
     transition-duration:.001ms!important;scroll-behavior:auto!important;
   }
 }
+/* #endif */
 
 /* ---------- 浅色（Lucian 原始值 → 品牌主题） ---------- */
 .app{

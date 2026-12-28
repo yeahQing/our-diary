@@ -5,7 +5,7 @@
     <!-- 已登录 -->
     <block v-if="auth.on">
       <view class="acc-me">
-        <view class="app-dot" :style="{ background: COLORS.me[auth.color] && COLORS.me[auth.color][1] }"></view>
+        <view class="app-dot" :style="{ background: ALL_COLORS[auth.color] && ALL_COLORS[auth.color][1] }"></view>
         <view class="acc-me-t">
           <text class="acc-b">{{ auth.nickname }}</text>
           <text class="acc-s">账号 {{ auth.name }}</text>
@@ -59,16 +59,16 @@
 </template>
 
 <script>
-import { auth, register, login, logout, changePw, refreshPair } from '../js/auth.js'
+import { auth, register, login, logout, changePw, fireLoginDone } from '../js/auth.js'
 import { S, toast } from '../js/store.js'
-import { COLORS } from '../js/theme.js'
-import { onPaired, onLoggedOut } from '../js/sync.js'
+import { ALL_COLORS } from '../js/theme.js'
+import { onLoggedOut } from '../js/sync.js'
 
 export default {
   name: 'AccountSheet',
   data() {
     return {
-      auth, COLORS,
+      auth, ALL_COLORS,
       mode: 'login', name: '', pw: '', nick: '',
       changing: false, oldPw: '', newPw: '',
       busy: false, fi: -1
@@ -76,7 +76,7 @@ export default {
   },
   computed: {
     pairText() {
-      if (auth.paired) return '已和「' + (auth.partner ? auth.partner.nickname : 'TA') + '」配对，记录在云端互相可见'
+      if (auth.paired) return '已和「' + (S.profile.partnerName || (auth.partner && auth.partner.nickname) || 'TA') + '」配对，记录在云端互相可见'
       return '还没配对：在「我们」页生成邀请码给 TA'
     }
   },
@@ -86,15 +86,15 @@ export default {
       this.busy = true
       try {
         if (this.mode === 'reg') {
-          // 注册时默认带上本机已选的昵称和专属色
-          await register(this.name.trim(), this.pw, this.nick.trim() || this.name.trim(), S.profile.color)
+          // 注册时默认带上本机已选的昵称、专属色和头像
+          await register(this.name.trim(), this.pw, this.nick.trim() || this.name.trim(), S.profile.color, S.profile.avatar)
           toast('注册好了，欢迎')
         } else {
           await login(this.name.trim(), this.pw)
           toast('登录好了')
         }
-        const d = await refreshPair()
-        if (d) onPaired()
+        // 登录/注册一成功就交给外层：先把本机数据换到这个账号名下，再拿配对信息、起同步
+        fireLoginDone(this.mode)
       } catch (e) {
         toast((e && e.msg) || '没成功，稍后再试')
       } finally {

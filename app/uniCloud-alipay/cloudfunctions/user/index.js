@@ -35,7 +35,7 @@ async function authUid(token) {
 }
 
 function cleanProfile(u) {
-  return { uid: u._id, name: u.uname, nickname: u.nickname, color: u.color }
+  return { uid: u._id, name: u.uname, nickname: u.nickname, color: u.color, avatar: u.avatar || '' }
 }
 
 exports.main = async function (event) {
@@ -56,14 +56,24 @@ exports.main = async function (event) {
         salt,
         pwHash: hashPw(pw, salt),
         nickname: String(body.nickname || uname).slice(0, 12) || uname,
-        color: Math.max(0, Math.min(3, body.color | 0)),
+        color: Math.max(0, Math.min(15, body.color | 0)),
+        avatar: String(body.avatar || '').slice(0, 12),
         createdAt: Date.now(),
         inviteCode: '',
         inviteExpire: 0,
         failCount: 0,
-        lockUntil: 0
+        lockUntil: 0,
+        bindFails: 0,
+        bindLockUntil: 0,
+        pairId: ''
       }
-      const ins = await users.add(doc)
+      let ins
+      try {
+        ins = await users.add(doc)
+      } catch (ie) {
+        // 两个人同时注册同一个名字：count 查重拦不住并发，靠 uname_unique 索引兜底
+        return fail('这个名字已经被注册了，换一个', 'DUP')
+      }
       const uid = ins.id
       const token = randHex(24)
       await tokens.add({ token, uid, at: Date.now() })
@@ -109,7 +119,8 @@ exports.main = async function (event) {
     if (action === 'setProfile') {
       const upd = {}
       if (body.nickname !== undefined) upd.nickname = String(body.nickname).slice(0, 12)
-      if (body.color !== undefined) upd.color = Math.max(0, Math.min(3, body.color | 0))
+      if (body.color !== undefined) upd.color = Math.max(0, Math.min(15, body.color | 0))
+      if (body.avatar !== undefined) upd.avatar = String(body.avatar).slice(0, 12)
       await users.doc(uid).update(upd)
       return ok({ profile: Object.assign(cleanProfile(me), upd) })
     }
@@ -124,6 +135,6 @@ exports.main = async function (event) {
     }
     return fail('未知操作', 'ACTION')
   } catch (e) {
-    return fail('服务器开小差了：' + (e.message || e), 'EXC')
+    return fail('服务器开小差了，稍后再试', 'EXC')
   }
 }

@@ -1,0 +1,8 @@
+[{
+  "IndexName": "members",
+  "MgoKeySchema": {
+    "MgoIndexKeys": [{ "Name": "members", "Direction": "1" }],
+    "MgoIsUnique": false,
+    "MgoIsSparse": false
+  }
+}]

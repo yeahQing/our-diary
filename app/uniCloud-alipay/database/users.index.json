@@ -1,0 +1,15 @@
+[{
+  "IndexName": "uname_unique",
+  "MgoKeySchema": {
+    "MgoIndexKeys": [{ "Name": "uname", "Direction": "1" }],
+    "MgoIsUnique": true,
+    "MgoIsSparse": false
+  }
+}, {
+  "IndexName": "invite_code",
+  "MgoKeySchema": {
+    "MgoIndexKeys": [{ "Name": "inviteCode", "Direction": "1" }],
+    "MgoIsUnique": false,
+    "MgoIsSparse": false
+  }
+}]

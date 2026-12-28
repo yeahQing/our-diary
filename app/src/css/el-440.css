@@ -34,5 +34,7 @@
 .u440-go:hover{--k:1.03}
 .u440-go:active{--k:.94;transition:transform .1s var(--ux-ease)}
 .u440-go svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* #ifndef MP-WEIXIN */
 .u440 .u440-go:focus-visible{outline:2px solid var(--ux-accent);outline-offset:3px}
+/* #endif */
 .u440-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

@@ -2,7 +2,7 @@
 import { reactive } from 'vue'
 
 export const UI = reactive({
-  sheet: null,       // null | 'seal' | 'mood' | 'calendar' | 'clear' | 'clearDemo'
+  sheet: null,       // null | 'seal' | 'mood' | 'calendar' | 'clear' | 'profile' | 'partner' | 'account' | 'pair' | 'backup'
   day: null,         // 当日详情正在看的那一天
   dayOpen: false
 })

@@ -23,7 +23,7 @@ async function authUid(token) {
   const t = r.data && r.data[0]
   if (!t) return null
   if (Date.now() - t.at > TOKEN_MS) return null
-  db.collection('tokens').doc(t._id).update({ at: Date.now() })
+  await db.collection('tokens').doc(t._id).update({ at: Date.now() })   // 等 写完再返回，30 天滑动续期才真的生效
   return t.uid
 }
 async function requirePair(uid) {
@@ -55,6 +55,7 @@ exports.main = async function (event) {
     /* 下载 */
     if (action === 'get') {
       const mid = String(body.mid || '')
+      if (!mid || mid.length > 64) return fail('文件不存在', 'NO')   // 非法 id 直接拒，别让它砸进 doc() 抛内部异常
       const r = await media.doc(mid).get()
       const m = r.data && r.data[0]
       if (!m || m.pairId !== pairId) return fail('文件不存在', 'NO')
@@ -63,6 +64,6 @@ exports.main = async function (event) {
 
     return fail('未知操作', 'ACTION')
   } catch (e) {
-    return fail('服务器开小差了：' + (e.message || e), 'EXC')
+    return fail('服务器开小差了，稍后再试', 'EXC')
   }
 }

@@ -1,0 +1,22 @@
+[{
+  "IndexName": "pair_cid_unique",
+  "MgoKeySchema": {
+    "MgoIndexKeys": [{ "Name": "pairId", "Direction": "1" }, { "Name": "cid", "Direction": "1" }],
+    "MgoIsUnique": true,
+    "MgoIsSparse": false
+  }
+}, {
+  "IndexName": "pair_updated",
+  "MgoKeySchema": {
+    "MgoIndexKeys": [{ "Name": "pairId", "Direction": "1" }, { "Name": "updatedAt", "Direction": "-1" }],
+    "MgoIsUnique": false,
+    "MgoIsSparse": false
+  }
+}, {
+  "IndexName": "pair_day",
+  "MgoKeySchema": {
+    "MgoIndexKeys": [{ "Name": "pairId", "Direction": "1" }, { "Name": "day", "Direction": "1" }],
+    "MgoIsUnique": false,
+    "MgoIsSparse": false
+  }
+}]

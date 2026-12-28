@@ -71,7 +71,7 @@
                   <view class="u271-mt">
                     <text class="u271-b">{{ r.d }}日</text>
                     <text>· {{ r.week }} · {{ r.moods }}</text>
-                    <text class="u271-tg">{{ r.tag }}</text>
+                    <text v-if="r.tag" class="u271-tg">{{ r.tag }}</text>
                     <text v-if="r.isToday" class="u271-nw">今天</text>
                   </view>
                   <text class="u271-h4">{{ r.head }}</text>
@@ -104,7 +104,7 @@ import AppIcon from './AppIcon.vue'
 import PhotoThumbs from './PhotoThumbs.vue'
 import { ICON } from '../js/icons.js'
 import { S, dayList, entriesOf, photosOf, peek, stats, toast } from '../js/store.js'
-import { MOOD_EMOJI } from '../js/demo.js'
+import { MOOD_EMOJI } from '../js/moods.js'
 import { UI, openDay, JUMP } from '../js/ui.js'
 import { openLB } from '../js/lightbox.js'
 import { keyOf } from '../js/util.js'
@@ -153,9 +153,10 @@ export default {
           ph: photos.length > 0, bf: !!day.backfill,
           vc: entries.some(function (e) { return e.type === 'voice' }),
           moods: MOOD_EMOJI[peek(key, me).mood || 3] + '' + MOOD_EMOJI[peek(key, other).mood || 3],
+          // 过去的日子不一定真封存过（可能根本没人点过封存），没封存就别标「已封存」
           tag: key === today
             ? (peek(key, me).sealed && peek(key, other).sealed ? '已封存' : '记录中')
-            : (day.backfill ? '补记' : '已封存')
+            : (day.backfill ? '补记' : '')
         }
         r.head = r.pts[0] || keys[0] || '还没有生成关键记录'
         r.hay = (entries.map(function (e) { return e.text || '' }).concat(keys).join('\n') + '\n' + (d.m + '月' + d.d + '日')).toLowerCase()
@@ -186,8 +187,7 @@ export default {
     }
   },
   watch: {
-    'JUMP.n'() { this.jump(JUMP.key) },
-    cur() { this.report() }
+    'JUMP.n'() { this.jump(JUMP.key) }
   },
   methods: {
     /* 这一行在当前的筛选和搜索下显不显示 */
@@ -202,7 +202,6 @@ export default {
       const self = this
       this.timer = setTimeout(function () { self.qq = self.q.trim().toLowerCase() }, 120)
     },
-    report() { },
     open(r) { openDay(r.key0) },
     photo(r, i, id) { openLB(r.photos, i, id) },
     /* 日历里点了某一天：回到「全部」、清空搜索，滚到那一天并短暂高亮 */

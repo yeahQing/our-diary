@@ -19,7 +19,7 @@
 .u355[data-s="sync"] .u355-sy{opacity:1;animation:u355-spin .8s linear infinite}
 @keyframes u355-spin{to{transform:rotate(360deg)}}
 .u355-ta{flex:1;width:100%;margin-top:8px;padding:12px;border:0;border-radius:14px;background:var(--ux-surface-2);font-size:14.5px;line-height:1.6;color:var(--ux-ink);resize:none;outline:none}
-.u355-ta:focus{box-shadow:inset 0 0 0 2px var(--ux-accent)}
+.u355-ta:focus{box-shadow:none}
 .u355-ft{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
 .u355-ft span{font-size:12px;font-weight:650;color:var(--ux-ink-3)}
 .u355-off{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;font-size:12.5px;font-weight:700;color:var(--ux-ink-2)}
