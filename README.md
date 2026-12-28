@@ -17,7 +17,7 @@
   <a href="https://github.com/yeahQing/our-diary/actions/workflows/ci.yml"><img src="https://github.com/yeahQing/our-diary/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Platform-H5%20%7C%20Android%20%7C%20%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F-4C8CBF" alt="Platform">
   <img src="https://img.shields.io/badge/Node.js-18%2B-339933" alt="Node.js">
-  <img src="https://img.shields.io/badge/License-%E6%9C%AA%E8%AE%BE%E7%BD%AE-lightgrey" alt="License">
+  <img src="https://img.shields.io/badge/License-MIT-green" alt="License">
 </p>
 
 ---
@@ -144,4 +144,4 @@ npm run dev:mp-weixin   # 微信小程序开发，产物在 dist/dev/mp-weixin
 
 ## 📄 开源协议
 
-本项目暂未设置开源协议，如需复用请先联系作者。
+本项目基于 [MIT License](LICENSE) 开源。
