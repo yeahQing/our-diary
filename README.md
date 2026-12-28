@@ -13,6 +13,13 @@
   uni-app · Vue 3 · 一套代码跑通 H5 / Android App / 微信小程序 · uniCloud 云端同步
 </p>
 
+<p align="center">
+  <a href="https://github.com/yeahQing/our-diary/actions/workflows/ci.yml"><img src="https://github.com/yeahQing/our-diary/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Platform-H5%20%7C%20Android%20%7C%20%E5%BE%AE%E4%BF%A1%E5%B0%8F%E7%A8%8B%E5%BA%8F-4C8CBF" alt="Platform">
+  <img src="https://img.shields.io/badge/Node.js-18%2B-339933" alt="Node.js">
+  <img src="https://img.shields.io/badge/License-%E6%9C%AA%E8%AE%BE%E7%BD%AE-lightgrey" alt="License">
+</p>
+
 ---
 
 ## ✨ 项目简介
@@ -88,6 +95,19 @@ npm run dev:mp-weixin   # 微信小程序开发，产物在 dist/dev/mp-weixin
 ### App 打包
 
 在 HBuilderX 中对项目执行「发行 → 原生 App-云打包」；应用图标由 `app/scripts/gen-app-icon.mjs` 从 `app/src/static/appicon-1024.png` 源图生成多尺寸 PNG（`npm run` 外直接 `node scripts/gen-app-icon.mjs` 重新生成）。
+
+## 🤖 CI/CD
+
+仓库配有 GitHub Actions（`.github/workflows/`）：
+
+- **CI 编译校验**（`ci.yml`）：push / PR 时自动跑 H5 与微信小程序双端构建，顶部的 CI 徽章即来自该工作流的真实运行结果
+- **GitHub Pages 部署**（`deploy-pages.yml`）：main 分支构建通过后自动把 H5 产物发布到 [https://yeahqing.github.io/our-diary/](https://yeahqing.github.io/our-diary/)
+- **小程序产物存档**（`ci.yml`）：main 分支每次 push 会把 mp-weixin 构建产物存为 Actions Artifact（保留 14 天），从 Actions 页面下载后导入微信开发者工具即可上体验版
+
+注意两点：
+
+1. 首次启用 Pages 需在仓库 **Settings → Pages → Build and deployment → Source** 选择「GitHub Actions」。
+2. H5 部署到 GitHub Pages 后，需在 uniCloud 控制台「跨域配置」白名单中加入 `https://yeahqing.github.io`，否则 H5 端的云端请求会被 CORS 拦截。
 
 ## 🗂️ 目录结构
 

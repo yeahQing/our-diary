@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: 双端编译校验
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 构建 H5
+        run: npm run build:h5
+
+      - name: 构建微信小程序
+        run: npm run build:mp-weixin
+
+      - name: 存档小程序产物（供上体验版）
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mp-weixin-${{ github.sha }}
+          path: app/dist/build/mp-weixin
+          retention-days: 14

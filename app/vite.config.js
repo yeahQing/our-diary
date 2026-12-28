@@ -3,6 +3,8 @@ import uni from '@dcloudio/vite-plugin-uni'
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  // H5_BASE：部署到子目录时改基路径（CI 里 GitHub Pages 用 /our-diary/），本地不设即为 '/'
+  base: process.env.H5_BASE || '/',
   plugins: [uni()],
   server: {
     // 固定 5174：uniCloud 网页控制台的「跨域配置」白名单里加过 localhost:5174 / 127.0.0.1:5174，
